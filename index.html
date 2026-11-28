@@ -140,7 +140,7 @@ input:focus,textarea:focus{border-color:var(--gold)}
   <div class="meta" id="meta"></div>
   <div class="perks">
     <div class="perk hot" id="perkDel">🚗 Доставка<small id="perkDelS">от 1 000 ₽</small></div>
-    <div class="perk">🛍 Самовывоз<small>без минимума</small></div>
+    <div class="perk">🍽 В кафе / с собой<small>без минимума</small></div>
     <div class="perk">💵 Оплата<small>при получении</small></div>
   </div>
 </section>
@@ -161,7 +161,7 @@ input:focus,textarea:focus{border-color:var(--gold)}
 
   <div class="sec">Как получить</div>
   <div class="seg">
-    <button class="opt on" id="hPick"><b>🛍 Самовывоз</b><span id="pickNote"></span></button>
+    <button class="opt on" id="hPick"><b>🍽 В кафе / с собой</b><span id="pickNote"></span></button>
     <button class="opt" id="hDel"><i class="lockTag" id="lockTag"></i><b>🚗 Доставка</b><span id="delNote"></span></button>
   </div>
   <div id="addrBox" style="display:none"><div class="sec">Адрес</div><input id="addr" maxlength="300" placeholder="Дом, корпус, подъезд, квартира"></div>
@@ -415,7 +415,7 @@ async function submit() {
     try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
     $('doneNum').textContent = '№' + j.id;
     $('doneTxt').textContent = how === 'pickup'
-      ? 'Назовите этот номер на кассе, когда придёте за заказом. Номер и статус придут в чат с ботом.'
+      ? 'Заказ уже готовится. Назовите этот номер на кассе.'
       : 'Курьер привезёт заказ по вашему адресу. Номер и статус придут в чат с ботом.';
     $('done').style.display = 'flex'; $('bar').style.display = 'none';
     if (tg.MainButton) tg.MainButton.hide();
