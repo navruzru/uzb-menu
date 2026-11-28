@@ -9,141 +9,170 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0f0905;--text:#fbf1e4;--muted:#c3a98f;--dim:#8a705a;
-  --gold:#ffc27a;--c1:#f0a95a;--c2:#b8642c;
-  --glass:linear-gradient(160deg,rgba(214,140,74,.30),rgba(120,64,30,.22) 55%,rgba(60,30,14,.35));
-  --glassB:rgba(255,214,170,.22);
-  --grad:linear-gradient(135deg,#ffcf8a,#f0a95a 45%,#c06a2e);
+  --bg:#07070b;--text:#f6f1ff;--muted:#a9a3c2;--dim:#6d6888;
+  --amber:#ffb45c;--pink:#ff4fa3;--cyan:#38e1ff;--lime:#9dff9a;
+  --neon:linear-gradient(120deg,#ffb45c,#ff4fa3 55%,#8a5cff);
+  --glass:rgba(255,255,255,.045);--glass2:rgba(255,255,255,.08);--line:rgba(255,255,255,.10);
   --disp:"Unbounded","Manrope",system-ui,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
-body{margin:0;color:var(--text);font:15px/1.35 "Manrope",-apple-system,system-ui,sans-serif;padding-bottom:150px;min-height:100vh;
-  background:
-    radial-gradient(90% 45% at 15% 0%,rgba(196,110,45,.55),rgba(196,110,45,0) 70%),
-    radial-gradient(70% 40% at 100% 30%,rgba(255,170,90,.18),rgba(255,170,90,0) 70%),
-    radial-gradient(80% 50% at 50% 105%,rgba(214,120,50,.35),rgba(214,120,50,0) 70%),
-    linear-gradient(180deg,#2a170b 0%,#140b06 45%,#0f0905 100%);
-  background-attachment:fixed}
-button{font:inherit;cursor:pointer}
+body{margin:0;color:var(--text);font:15px/1.35 "Manrope",-apple-system,system-ui,sans-serif;padding-bottom:150px;min-height:100vh;background:var(--bg);overflow-x:hidden}
+button{font:inherit;cursor:pointer;color:inherit}
+/* живой фон: два «сияния» + сетка */
+.aura{position:fixed;inset:-20%;z-index:-2;pointer-events:none;
+  background:radial-gradient(35% 30% at 20% 15%,rgba(255,140,60,.35),transparent 70%),
+             radial-gradient(30% 28% at 85% 30%,rgba(138,92,255,.30),transparent 70%),
+             radial-gradient(35% 30% at 50% 95%,rgba(255,79,163,.22),transparent 70%);
+  animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(4%,-3%,0) rotate(6deg)}}
+.grid-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:36px 36px;mask-image:linear-gradient(180deg,#000,transparent 55%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 55%)}
 
-/* hero */
-.hero{padding:26px 20px 8px}
-.hero h1{font-family:var(--disp);font-weight:800;font-size:31px;line-height:1.05;margin:0;letter-spacing:-.01em}
-.hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero .sub{font-weight:700;margin-top:10px;font-size:14px}
-.hero .meta{color:var(--muted);font-size:13px;margin-top:4px}
-.perks{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:16px -20px 0;padding:0 20px}
+/* шапка */
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 0}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--disp);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.logo i{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:pulse 2s infinite}
+@keyframes pulse{50%{transform:scale(.6)}}
+.lang{display:flex;padding:3px;border-radius:12px;background:var(--glass);border:1px solid var(--line)}
+.lang button{border:0;background:none;padding:6px 9px;border-radius:9px;font-weight:800;font-size:12px;color:var(--muted);letter-spacing:.04em}
+.lang button.on{background:var(--text);color:#111}
+.hero{padding:18px 18px 4px}
+.hero h1{font-family:var(--disp);font-weight:800;font-size:30px;line-height:1.05;margin:0;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;background:var(--neon);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .meta{color:var(--muted);font-size:13px;margin-top:10px;font-weight:600}
+.perks{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -18px 0;padding:0 18px}
 .perks::-webkit-scrollbar{display:none}
-.perk{flex:none;border-radius:16px;padding:10px 13px;background:var(--glass);border:1px solid var(--glassB);font-weight:700;font-size:13px}
-.perk small{display:block;color:var(--muted);font-weight:600;font-size:11.5px;margin-top:2px}
-.perk.hot{background:var(--grad);color:#2a1408;border:0}
-.perk.hot small{color:rgba(42,20,8,.7)}
+.perk{flex:none;border-radius:14px;padding:9px 12px;background:var(--glass);border:1px solid var(--line);font-weight:700;font-size:12.5px}
+.perk small{display:block;color:var(--muted);font-weight:600;font-size:11px;margin-top:2px}
+.perk.hot{border-color:transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--neon) border-box;border:1px solid transparent}
 
-/* tabs */
-nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:14px 16px 12px;scrollbar-width:none;
-  background:linear-gradient(180deg,rgba(15,9,5,.97) 72%,rgba(15,9,5,0))}
+/* хиты */
+.hits{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:4px 16px 6px;scroll-snap-type:x mandatory}
+.hits::-webkit-scrollbar{display:none}
+.hit{flex:none;width:150px;scroll-snap-align:start;border-radius:20px;overflow:hidden;position:relative;background:var(--glass);border:1px solid var(--line)}
+.hit img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.hit .ov{position:absolute;inset:auto 0 0 0;padding:28px 10px 10px;background:linear-gradient(transparent,rgba(7,7,11,.92))}
+.hit .ov b{display:block;font-size:13px;line-height:1.2}
+.hit .ov span{font-family:var(--disp);font-size:12px;color:var(--amber)}
+.hit .add{position:absolute;right:8px;top:8px;width:32px;height:32px;font-size:18px}
+
+/* вкладки разделов */
+nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:12px 14px 10px;scrollbar-width:none;
+  background:rgba(7,7,11,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 nav::-webkit-scrollbar{display:none}
-nav button{flex:none;border:1px solid var(--glassB);background:rgba(255,220,180,.06);color:var(--text);border-radius:14px;padding:9px 14px;font-size:14px;font-weight:700;transition:.2s}
-nav button.on{background:#fbf1e4;color:#3a1d0c;border-color:transparent}
+nav button{flex:none;border:1px solid var(--line);background:var(--glass);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;transition:.2s;white-space:nowrap}
+nav button.on{background:var(--text);color:#111;border-color:transparent;box-shadow:0 0 18px rgba(255,180,92,.35)}
 
-h2{font-family:var(--disp);font-weight:700;font-size:20px;margin:18px 18px 12px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 14px}
+h2{font-family:var(--disp);font-weight:700;font-size:17px;margin:22px 16px 12px;display:flex;align-items:center;gap:10px}
+h2:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+h2 small{font-family:"Manrope";font-size:12px;color:var(--dim);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 12px}
 @media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
 
-/* card with folder-tab label, like the reference */
-.card{position:relative;padding-top:14px}
-.card .tab{position:absolute;right:10px;top:0;z-index:2;background:#fbf1e4;color:#3a1d0c;font-weight:800;font-size:11.5px;
-  border-radius:10px 10px 0 0;padding:4px 10px 6px;display:none}
-.card .tab.on{display:block}
-.card .in{border-radius:22px;overflow:hidden;background:var(--glass);border:1px solid var(--glassB);display:flex;flex-direction:column;height:100%;position:relative}
-.card .in:before{content:"";position:absolute;inset:0;border-radius:22px;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,230,200,.14),rgba(255,230,200,0) 35%)}
-.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-.card .b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:9px;flex:1}
-.card .t{font-size:14px;font-weight:700;flex:1;line-height:1.25}
+/* карточка блюда */
+.card{position:relative;border-radius:20px;overflow:hidden;background:var(--glass);border:1px solid var(--line);display:flex;flex-direction:column;transition:border-color .25s,box-shadow .25s}
+.card.in-cart{border-color:rgba(255,180,92,.7);box-shadow:0 0 0 1px rgba(255,180,92,.35),0 10px 30px -12px rgba(255,140,60,.55)}
+.card .ph{position:relative;aspect-ratio:1;background:radial-gradient(70% 70% at 50% 40%,rgba(255,255,255,.07),transparent)}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.card .ph .emo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:52px;filter:saturate(.9)}
+.card .badge{position:absolute;left:8px;top:8px;background:var(--text);color:#111;font-weight:800;font-size:11px;border-radius:8px;padding:3px 7px;display:none}
+.card.in-cart .badge{display:block}
+.card .b{padding:10px 11px 11px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card .t{font-size:13.5px;font-weight:700;flex:1;line-height:1.25}
 .row{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:34px}
-.price{font-family:var(--disp);font-weight:700;font-size:14px;white-space:nowrap}
-.add{border:0;background:#fbf1e4;color:#3a1d0c;font-weight:800;border-radius:12px;width:36px;height:36px;font-size:21px;line-height:1}
-.qty{display:flex;align-items:center;gap:2px;background:rgba(15,9,5,.45);border:1px solid var(--glassB);border-radius:13px;padding:2px}
-.qty button{width:27px;height:30px;border-radius:10px;border:0;background:transparent;color:var(--text);font-size:18px;line-height:1}
-.qty button:last-child{background:#fbf1e4;color:#3a1d0c;font-weight:800}
+.price{font-family:var(--disp);font-weight:700;font-size:13.5px;white-space:nowrap}
+.add{border:0;background:var(--text);color:#111;font-weight:800;border-radius:11px;width:34px;height:34px;font-size:20px;line-height:1;transition:transform .15s}
+.add:active{transform:scale(.88)}
+.qty{display:flex;align-items:center;gap:2px;background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:12px;padding:2px}
+.qty button{width:26px;height:29px;border-radius:9px;border:0;background:transparent;font-size:17px;line-height:1}
+.qty button:last-child{background:var(--text);color:#111;font-weight:800}
 .qty span{min-width:14px;text-align:center;font-weight:800}
 
-/* delivery progress */
-.dprog{border-radius:18px;padding:12px 14px;background:var(--glass);border:1px solid var(--glassB)}
-.dprog .lbl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:13.5px}
-.dprog .lbl b{font-family:var(--disp);color:var(--gold);font-size:14px}
-.dprog.ok .lbl b{color:#9fe3ad}
-.track{height:8px;border-radius:8px;background:rgba(15,9,5,.5);margin-top:9px;overflow:hidden}
-.fill{height:100%;width:0;border-radius:8px;background:var(--grad);transition:width .5s cubic-bezier(.2,.8,.2,1)}
-.dprog.ok .fill{background:linear-gradient(90deg,#6fbf83,#a8ebb4)}
+/* доставка */
+.dprog{border-radius:16px;padding:11px 13px;background:rgba(20,18,30,.85);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.dprog .lbl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:13px}
+.dprog .lbl b{font-family:var(--disp);color:var(--amber);font-size:13px}
+.dprog.ok .lbl b{color:var(--lime)}
+.track{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.fill{height:100%;width:0;border-radius:6px;background:var(--neon);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.dprog.ok .fill{background:linear-gradient(90deg,#4fd88a,var(--lime))}
 
-/* bottom bar */
-#bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 14px calc(14px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,rgba(15,9,5,0),rgba(15,9,5,.96) 28%);display:none}
-#bar .dprog{margin-bottom:10px}
-#barBtn{width:100%;border:0;border-radius:20px;padding:18px 20px;background:#fbf1e4;color:#3a1d0c;font-size:16px;font-weight:800;
-  display:flex;justify-content:space-between;align-items:center;box-shadow:0 14px 40px -12px rgba(240,169,90,.6)}
+/* нижняя панель */
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(7,7,11,0),rgba(7,7,11,.95) 30%);display:none}
+#bar .dprog{margin-bottom:9px}
+#barBtn{width:100%;border:0;border-radius:18px;padding:17px 20px;color:#111;font-size:16px;font-weight:800;
+  background:linear-gradient(120deg,#ffd29a,#ffb45c 40%,#ff7aa8);display:flex;justify-content:space-between;align-items:center;
+  box-shadow:0 12px 40px -10px rgba(255,120,120,.6)}
 #barBtn .n{font-family:var(--disp);font-size:15px}
 
-/* sheet */
-#sheet{position:fixed;inset:0;z-index:20;overflow-y:auto;display:none;padding:18px 16px 170px;background:inherit;
-  background:radial-gradient(90% 40% at 20% 0%,rgba(196,110,45,.5),rgba(196,110,45,0) 70%),linear-gradient(180deg,#24140a,#0f0905 50%)}
-#sheet h3{font-family:var(--disp);font-weight:800;margin:14px 0 14px;font-size:28px;line-height:1.05}
-#sheet h3 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.back{border:1px solid var(--glassB);background:rgba(255,220,180,.06);color:var(--text);font-size:14px;font-weight:700;padding:8px 13px;border-radius:12px}
-.box{border-radius:22px;padding:4px 12px;margin-bottom:12px;background:var(--glass);border:1px solid var(--glassB)}
-.line{display:flex;align-items:center;padding:10px 0;gap:10px;border-bottom:1px solid rgba(255,214,170,.12)}
+/* корзина */
+#sheet{position:fixed;inset:0;z-index:20;overflow-y:auto;display:none;padding:16px 14px 170px;background:var(--bg)}
+#sheet h3{font-family:var(--disp);font-weight:800;margin:14px 0;font-size:28px;line-height:1.05}
+#sheet h3 em{font-style:normal;background:var(--neon);-webkit-background-clip:text;background-clip:text;color:transparent}
+.back{border:1px solid var(--line);background:var(--glass);font-size:14px;font-weight:700;padding:8px 13px;border-radius:12px}
+.box{border-radius:20px;padding:4px 12px;margin-bottom:12px;background:var(--glass);border:1px solid var(--line)}
+.line{display:flex;align-items:center;padding:10px 0;gap:10px;border-bottom:1px solid var(--line)}
 .line:last-child{border-bottom:0}
-.line img{width:54px;height:54px;border-radius:14px;object-fit:cover}
+.line img,.line .emo{width:52px;height:52px;border-radius:14px;object-fit:cover;flex:none}
+.line .emo{display:flex;align-items:center;justify-content:center;font-size:28px;background:var(--glass2)}
 .line .n{flex:1;font-weight:700;font-size:14px}
-.line .n small{display:block;color:var(--gold);font-family:var(--disp);font-weight:700;margin-top:4px;font-size:12.5px}
+.line .n small{display:block;color:var(--amber);font-family:var(--disp);font-weight:700;margin-top:4px;font-size:12.5px}
 .tot{display:flex;justify-content:space-between;align-items:baseline;padding:10px 4px 14px}
 .tot span:first-child{font-weight:700;color:var(--muted)}
 .tot span:last-child{font-family:var(--disp);font-weight:800;font-size:24px}
-.sec{color:var(--muted);font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;margin:18px 4px 9px}
+.sec{color:var(--muted);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin:18px 4px 9px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.opt{position:relative;border:1px solid var(--glassB);background:rgba(255,220,180,.05);color:var(--text);border-radius:18px;padding:13px;text-align:left;transition:.2s}
-.opt b{display:block;font-size:15px;font-weight:800}
+.opt{position:relative;border:1px solid var(--line);background:var(--glass);border-radius:16px;padding:13px;text-align:left;transition:.2s}
+.opt b{display:block;font-size:14.5px;font-weight:800}
 .opt span{display:block;color:var(--muted);font-size:12px;margin-top:4px;font-weight:600}
-.opt.on{background:var(--glass);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
-.opt.lock span{color:var(--gold);font-weight:800}
-.opt .lockTag{position:absolute;right:10px;top:-10px;background:var(--grad);color:#2a1408;font-weight:800;font-size:11px;border-radius:8px;padding:3px 8px;display:none}
+.opt.on{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset,0 0 22px -6px rgba(255,180,92,.6)}
+.opt.lock span{color:var(--amber);font-weight:800}
+.opt .lockTag{position:absolute;right:10px;top:-10px;background:var(--neon);color:#111;font-weight:800;font-size:11px;border-radius:8px;padding:3px 8px;display:none}
 .opt.lock .lockTag{display:block}
 .shake{animation:sh .45s}
 @keyframes sh{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
-input,textarea{width:100%;border:1px solid var(--glassB);background:rgba(255,220,180,.05);color:var(--text);border-radius:16px;padding:14px;font:inherit;font-weight:600;margin-bottom:9px;outline:none}
+input,textarea{width:100%;border:1px solid var(--line);background:var(--glass);color:var(--text);border-radius:14px;padding:14px;font:inherit;font-weight:600;margin-bottom:9px;outline:none}
 input::placeholder,textarea::placeholder{color:var(--dim)}
-input:focus,textarea:focus{border-color:var(--gold)}
+input:focus,textarea:focus{border-color:var(--amber)}
 .note{color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.45}
-.note a{color:var(--gold)}
-.err{color:#ff9f80;font-size:13px;margin-top:6px;min-height:18px;font-weight:700}
+.note a{color:var(--amber)}
+.err{color:#ff8a8a;font-size:13px;margin-top:6px;min-height:18px;font-weight:700}
 
-#done{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
-  background:radial-gradient(90% 50% at 50% 30%,rgba(196,110,45,.55),rgba(196,110,45,0) 70%),#0f0905}
-#done .lbl{color:var(--muted);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
-#done .num{font-family:var(--disp);font-weight:800;font-size:96px;line-height:1;margin:10px 0 6px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-#done h3{font-family:var(--disp);font-size:24px;margin:8px 0 10px}
+#done{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:var(--bg)}
+#done .lbl{color:var(--muted);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+#done .num{font-family:var(--disp);font-weight:800;font-size:96px;line-height:1;margin:10px 0 6px;background:var(--neon);-webkit-background-clip:text;background-clip:text;color:transparent}
+#done h3{font-family:var(--disp);font-size:22px;margin:8px 0 10px}
 #done p{color:var(--muted);font-size:15px;max-width:320px;margin:0 0 26px;line-height:1.45}
-#done button{border:0;border-radius:20px;padding:17px 34px;background:#fbf1e4;color:#3a1d0c;font-size:16px;font-weight:800}
-#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);z-index:50;width:max-content;max-width:92vw;text-align:center;
-  background:linear-gradient(160deg,#6a3a18,#3a200d);border:1px solid rgba(255,200,140,.45);color:var(--text);border-radius:18px;padding:13px 18px;
+#done button{border:0;border-radius:18px;padding:16px 34px;background:var(--text);color:#111;font-size:16px;font-weight:800}
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);z-index:70;width:max-content;max-width:92vw;text-align:center;
+  background:rgba(25,22,38,.95);border:1px solid rgba(255,180,92,.5);border-radius:16px;padding:12px 18px;
   font-weight:800;font-size:14px;box-shadow:0 16px 40px -10px rgba(0,0,0,.7);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 #toast.on{transform:translate(-50%,0)}
+.reveal{animation:up .5s both}
+@keyframes up{from{transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){.aura,.logo i,.reveal{animation:none}}
 </style>
 </head>
 <body>
+<div class="aura"></div><div class="grid-bg"></div>
+<div class="top">
+  <div class="logo"><i></i><span data-t="open"></span></div>
+  <div class="lang" id="lang"><button data-l="ru">RU</button><button data-l="uz">UZ</button><button data-l="en">EN</button></div>
+</div>
 <section class="hero">
-  <h1>Выберите<br><em>вкусный</em> обед</h1>
-  <div class="sub" id="sub">Узбекская кухня · большие порции</div>
+  <h1 id="h1"></h1>
   <div class="meta" id="meta"></div>
   <div class="perks">
-    <div class="perk hot" id="perkDel">🚗 Доставка<small id="perkDelS">от 1 000 ₽</small></div>
-    <div class="perk">🍽 В кафе / с собой<small>без минимума</small></div>
-    <div class="perk">💵 Оплата<small>при получении</small></div>
+    <div class="perk hot" id="perkDel"><span data-t="pDel"></span><small id="perkDelS"></small></div>
+    <div class="perk"><span data-t="pPick"></span><small data-t="pPickS"></small></div>
+    <div class="perk"><span data-t="pPay"></span><small data-t="pPayS"></small></div>
   </div>
 </section>
+<h2 id="hitsH"></h2>
+<div class="hits" id="hits"></div>
 <nav id="nav"></nav>
 <main id="menu"></main>
 
@@ -153,47 +182,87 @@ input:focus,textarea:focus{border-color:var(--gold)}
 </div>
 
 <section id="sheet">
-  <button class="back" id="back">‹ Меню</button>
-  <h3>Ваш<br><em>заказ</em></h3>
+  <button class="back" id="back"></button>
+  <h3 id="sheetH"></h3>
   <div class="box" id="lines"></div>
-  <div class="tot"><span>Итого</span><span id="total"></span></div>
+  <div class="tot"><span data-t="total"></span><span id="total"></span></div>
   <div class="dprog" id="sheetProg"><div class="lbl"><span id="sheetProgT"></span><b id="sheetProgV"></b></div><div class="track"><div class="fill" id="sheetFill"></div></div></div>
-
-  <div class="sec">Как получить</div>
+  <div class="sec" data-t="how"></div>
   <div class="seg">
-    <button class="opt on" id="hPick"><b>🍽 В кафе / с собой</b><span id="pickNote"></span></button>
-    <button class="opt" id="hDel"><i class="lockTag" id="lockTag"></i><b>🚗 Доставка</b><span id="delNote"></span></button>
+    <button class="opt on" id="hPick"><b data-t="pPick"></b><span id="pickNote"></span></button>
+    <button class="opt" id="hDel"><i class="lockTag" id="lockTag"></i><b data-t="pDel"></b><span id="delNote"></span></button>
   </div>
-  <div id="addrBox" style="display:none"><div class="sec">Адрес</div><input id="addr" maxlength="300" placeholder="Дом, корпус, подъезд, квартира"></div>
-  <div class="sec">Контакты</div>
+  <div id="addrBox" style="display:none"><div class="sec" data-t="addr"></div><input id="addr" maxlength="300"></div>
+  <div class="sec" data-t="contacts"></div>
   <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" maxlength="25">
-  <textarea id="comment" rows="2" maxlength="300" placeholder="Комментарий: без лука, к 19:30…"></textarea>
+  <textarea id="comment" rows="2" maxlength="300"></textarea>
   <div class="err" id="err"></div>
-  <div class="note">Телефон и адрес нужны только для выполнения заказа и удаляются после него. <a href="privacy.html">Политика обработки данных</a></div>
+  <div class="note"><span data-t="pd"></span> <a href="privacy.html" data-t="policy"></a></div>
 </section>
 <div id="toast"></div>
-<section id="done"><div class="lbl">Ваш номер заказа</div><div class="num" id="doneNum"></div>
-  <h3>Заказ принят! 🎉</h3><p id="doneTxt"></p><button id="doneBtn">Готово</button></section>
+<section id="done"><div class="lbl" data-t="yourNum"></div><div class="num" id="doneNum"></div>
+  <h3 data-t="accepted"></h3><p id="doneTxt"></p><button id="doneBtn" data-t="ok"></button></section>
 
 <script>
+// ---------- тексты интерфейса ----------
+const S = {
+ ru:{open:'Открыто 24/7',h1:'Узбекская<br><em>кухня</em>',pDel:'🚗 Доставка',pPick:'🍽 В кафе / с собой',pPickS:'без минимума',
+   pPay:'💵 Оплата',pPayS:'при получении',hits:'🔥 Хиты',total:'Итого',how:'Как получить',addr:'Адрес',contacts:'Контакты',
+   addrPh:'Дом, корпус, подъезд, квартира',comment:'Комментарий: без лука, к 19:30…',
+   pd:'Телефон и адрес нужны только для выполнения заказа и удаляются после него.',policy:'Политика обработки данных',
+   yourNum:'Ваш номер заказа',accepted:'Заказ принят! 🎉',ok:'Готово',back:'‹ Меню',sheetH:'Ваш<br><em>заказ</em>',
+   cart:'Корзина',checkout:'Оформить заказ',sending:'Отправляем…',inCart:'в корзине',from:'от',none:'пока нет',
+   dlOk:'🚗 Доставка доступна',dlLeft:'🚗 Доставка от {m} — осталось',dlAdd:'🔒 добавьте ещё {m}',dlOff:'Сейчас недоступна',
+   dlToast:'🎉 Доставка доступна!',dlLock:'🚗 Доставка — от {m}. Добавьте ещё на {l}',
+   errPhone:'Укажите номер телефона полностью',errAddr:'Укажите адрес доставки',errTg:'Откройте меню через бота в Telegram',
+   errOld:'Не получилось. Откройте меню кнопкой под сообщением бота',errNet:'Нет связи. Попробуйте ещё раз',
+   donePick:'Заказ уже готовится. Назовите этот номер на кассе.',doneDel:'Курьер привезёт заказ по вашему адресу. Статус придёт в чат с ботом.',
+   items:'поз.'},
+ uz:{open:'24/7 ochiq',h1:'O\'zbek<br><em>oshxonasi</em>',pDel:'🚗 Yetkazib berish',pPick:'🍽 Kafeda / olib ketish',pPickS:'minimumsiz',
+   pPay:'💵 To\'lov',pPayS:'olganda',hits:'🔥 Eng mashhur',total:'Jami',how:'Qanday olasiz',addr:'Manzil',contacts:'Aloqa',
+   addrPh:'Uy, korpus, podyezd, xonadon',comment:'Izoh: piyozsiz, 19:30 ga…',
+   pd:'Telefon va manzil faqat buyurtma uchun kerak va keyin o\'chiriladi.',policy:'Ma\'lumotlar siyosati',
+   yourNum:'Buyurtma raqamingiz',accepted:'Buyurtma qabul qilindi! 🎉',ok:'Tayyor',back:'‹ Menyu',sheetH:'Sizning<br><em>buyurtmangiz</em>',
+   cart:'Savat',checkout:'Buyurtma berish',sending:'Yuborilmoqda…',inCart:'savatda',from:'',none:'hozircha yo\'q',
+   dlOk:'🚗 Yetkazib berish mavjud',dlLeft:'🚗 Yetkazish {m} dan — qoldi',dlAdd:'🔒 yana {m} qo\'shing',dlOff:'Hozir mavjud emas',
+   dlToast:'🎉 Yetkazib berish mavjud!',dlLock:'🚗 Yetkazish {m} dan. Yana {l} qo\'shing',
+   errPhone:'Telefon raqamini to\'liq kiriting',errAddr:'Yetkazish manzilini kiriting',errTg:'Menyuni Telegram bot orqali oching',
+   errOld:'Bo\'lmadi. Menyuni bot xabari ostidagi tugma orqali oching',errNet:'Aloqa yo\'q. Qayta urinib ko\'ring',
+   donePick:'Buyurtma tayyorlanmoqda. Kassada shu raqamni ayting.',doneDel:'Kuryer buyurtmani manzilingizga olib boradi. Holati botga keladi.',
+   items:'ta'},
+ en:{open:'Open 24/7',h1:'Uzbek<br><em>kitchen</em>',pDel:'🚗 Delivery',pPick:'🍽 Dine in / takeaway',pPickS:'no minimum',
+   pPay:'💵 Payment',pPayS:'on receipt',hits:'🔥 Best sellers',total:'Total',how:'How to get it',addr:'Address',contacts:'Contacts',
+   addrPh:'Building, entrance, apartment',comment:'Comment: no onion, by 19:30…',
+   pd:'Phone and address are used only for this order and deleted afterwards.',policy:'Privacy policy',
+   yourNum:'Your order number',accepted:'Order accepted! 🎉',ok:'Done',back:'‹ Menu',sheetH:'Your<br><em>order</em>',
+   cart:'Cart',checkout:'Place order',sending:'Sending…',inCart:'in cart',from:'from',none:'not yet',
+   dlOk:'🚗 Delivery available',dlLeft:'🚗 Delivery from {m} — left',dlAdd:'🔒 add {m} more',dlOff:'Not available now',
+   dlToast:'🎉 Delivery unlocked!',dlLock:'🚗 Delivery from {m}. Add {l} more',
+   errPhone:'Enter the full phone number',errAddr:'Enter the delivery address',errTg:'Open the menu via the Telegram bot',
+   errOld:'Failed. Open the menu with the button under the bot message',errNet:'No connection. Try again',
+   donePick:'Your order is being prepared. Say this number at the counter.',doneDel:'A courier will bring it to your address. Status updates come to the bot chat.',
+   items:'items'},
+};
 const T = window.Telegram && Telegram.WebApp;
-// tg — открыто внутри Telegram (из любой кнопки); signed — есть подписанные данные пользователя
-// (inline-кнопка, «Меню», «Открыть» в профиле). Из старой нижней клавиатуры initData пустой.
+// tg — открыто внутри Telegram; signed — есть подписанные данные пользователя
 const tg = T && (T.initData || (T.platform && T.platform !== 'unknown')) ? T : null;
 const signed = !!(tg && tg.initData);
-if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#2a170b'); tg.setBackgroundColor('#0f0905'); } catch (e) {} }
-const rub = n => n.toLocaleString('ru-RU') + ' ₽';
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#07070b'); tg.setBackgroundColor('#07070b'); } catch (e) {} }
 const $ = id => document.getElementById(id);
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let L = store.get('lang');
+if (!S[L]) { const lc = ((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || 'ru').slice(0, 2); L = S[lc] ? lc : 'ru'; }
+const t = (k, v) => (S[L][k] || S.ru[k] || '').replace(/\{(\w)\}/g, (_, x) => v[x]);
+const rub = n => n.toLocaleString('ru-RU') + ' ₽';
+const nm = it => it[L] || it.title;          // название блюда на выбранном языке
+const cn = c => c[L] || c.title;             // название раздела
 let M, items = {}, cart = {}, how = 'pickup';
-// корзина живёт только пока открыто меню: закрыл — при следующем открытии всё с нуля
-try { localStorage.removeItem('cart'); } catch (e) {}
-const saveCart = () => {};
-const haptic = t => { try { tg && tg.HapticFeedback && (t === 'err' ? tg.HapticFeedback.notificationOccurred('error') : tg.HapticFeedback.impactOccurred('light')); } catch (e) {} };
+const haptic = k => { try { tg && tg.HapticFeedback && (k === 'err' ? tg.HapticFeedback.notificationOccurred('error') : tg.HapticFeedback.impactOccurred('light')); } catch (e) {} };
 let toastT;
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800); }
+function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2800); }
 function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
 
-// 📡 эфир для владельца: события копятся и уходят пачкой раз в 1,5 с
+// 📡 эфир для владельца: события копятся и уходят пачкой
 const EV_URL = 'https://worker-production-6355a0a9.up.railway.app/event';
 let evq = [], evt = null;
 function track(e, x) {
@@ -201,26 +270,21 @@ function track(e, x) {
   evq.push({e, x: x || '', n: count(), sum: total()});
   clearTimeout(evt); evt = setTimeout(flushEv, e === 'open' ? 50 : 700);
 }
-function flushEv(final) {
+function flushEv() {
   if (!evq.length || !signed) return;
   const body = JSON.stringify({initData: tg.initData, events: evq.splice(0, 20)});
-  // основной путь — fetch (работает во всех клиентах Telegram); при закрытии — ещё и sendBeacon
   try {
     fetch(EV_URL, {method: 'POST', body, keepalive: true, mode: 'no-cors', headers: {'Content-Type': 'text/plain'}})
       .catch(() => { try { navigator.sendBeacon(EV_URL, new Blob([body], {type: 'text/plain'})); } catch (e) {} });
-  } catch (e) {
-    try { navigator.sendBeacon(EV_URL, new Blob([body], {type: 'text/plain'})); } catch (e2) {}
-  }
+  } catch (e) { try { navigator.sendBeacon(EV_URL, new Blob([body], {type: 'text/plain'})); } catch (e2) {} }
 }
-// 📱 маска телефона: 9… / 8… / 7… → +7 (9XX) XXX-XX-XX; «+» и другой код (+998 и т.п.) — вводится как есть
+// 📱 маска телефона: 9… / 8… / 7… → +7 (9XX) XXX-XX-XX; «+» и другой код (+998 и т.п.) — как есть
 function fmtPhone(raw) {
-  const t = raw.trim();
-  if (t.startsWith('+') && !t.startsWith('+7')) return '+' + t.slice(1).replace(/[^\d\s()-]/g, '').slice(0, 20);
-  let d = t.replace(/\D/g, '');
-  if (!d) return t.startsWith('+') ? '+' : '';
-  if (d[0] === '8') d = '7' + d.slice(1);
-  else if (d[0] === '9') d = '7' + d;
-  else if (d[0] !== '7') d = '7' + d;
+  const s = raw.trim();
+  if (s.startsWith('+') && !s.startsWith('+7')) return '+' + s.slice(1).replace(/[^\d\s()-]/g, '').slice(0, 20);
+  let d = s.replace(/\D/g, '');
+  if (!d) return s.startsWith('+') ? '+' : '';
+  if (d[0] === '8') d = '7' + d.slice(1); else if (d[0] === '9') d = '7' + d; else if (d[0] !== '7') d = '7' + d;
   d = d.slice(0, 11);
   const p = d.slice(1);
   let out = '+7';
@@ -234,13 +298,9 @@ function fmtPhone(raw) {
 (() => {
   const el = $('phone');
   el.addEventListener('input', ev => {
-    const before = el.value;
-    let digitsBefore = (el.dataset.prev || '').replace(/\D/g, '');
-    let v = before;
-    // стёрли скобку/дефис/пробел — стираем и последнюю цифру перед ним, чтобы не «залипало»
-    if (ev.inputType && ev.inputType.startsWith('delete') && v.replace(/\D/g, '') === digitsBefore && digitsBefore.length) {
-      v = digitsBefore.slice(0, -1);
-    }
+    const digitsBefore = (el.dataset.prev || '').replace(/\D/g, '');
+    let v = el.value;
+    if (ev.inputType && ev.inputType.startsWith('delete') && v.replace(/\D/g, '') === digitsBefore && digitsBefore.length) v = digitsBefore.slice(0, -1);
     const f = fmtPhone(v);
     el.value = f; el.dataset.prev = f;
     try { el.setSelectionRange(f.length, f.length); } catch (e) {}
@@ -248,8 +308,6 @@ function fmtPhone(raw) {
   el.addEventListener('focus', () => { if (!el.value) { el.value = '+7 ('; el.dataset.prev = el.value; } });
   el.addEventListener('blur', () => { if (el.value === '+7 (' || el.value === '+7') { el.value = ''; el.dataset.prev = ''; } });
 })();
-
-// ✍️ что клиент ввёл в поле — отправляем, когда он ушёл из поля (перешёл к следующему)
 [['phone', 'Телефон'], ['addr', 'Адрес'], ['comment', 'Комментарий']].forEach(([id, label]) => {
   let last = '';
   $(id).addEventListener('change', () => {
@@ -260,42 +318,47 @@ function fmtPhone(raw) {
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { track('close'); flushEv(); } });
 
-fetch('menu.json').then(r => r.json()).then(m => { M = m; init(); });
+fetch('menu.json').then(r => r.json()).then(m => { M = m; M.categories.forEach(c => c.items.forEach(it => { it.emo = it.icon || c.title.split(' ')[0]; items[it.id] = it; })); render(); track('open'); });
 
-function init() {
-  $('sub').textContent = `${M.title} · большие порции`;
-  $('meta').textContent = `📍 ${M.address} · 🕐 ${M.hours}`;
-  $('perkDelS').textContent = M.delivery.enabled ? `от ${rub(M.delivery.min_sum)}` : 'пока нет';
+// ---------- отрисовка (повторяется при смене языка) ----------
+function render() {
+  document.documentElement.lang = L;
+  document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === L));
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+  $('h1').innerHTML = t('h1'); $('sheetH').innerHTML = t('sheetH'); $('back').textContent = t('back');
+  $('hitsH').textContent = t('hits');
+  $('addr').placeholder = t('addrPh'); $('comment').placeholder = t('comment');
+  $('meta').textContent = `📍 ${M.address}`;
+  $('perkDelS').textContent = M.delivery.enabled ? `${t('from')} ${rub(M.delivery.min_sum)}`.trim() : t('none');
+  $('hits').innerHTML = (M.hits || []).filter(id => items[id]).map(id => { const it = items[id];
+    return `<div class="hit">${pic(it)}<span id="h_${id}"></span><div class="ov"><b>${nm(it)}</b><span>${rub(it.price)}</span></div></div>`; }).join('');
   const nav = $('nav'), menu = $('menu');
+  nav.innerHTML = ''; menu.innerHTML = '';
   M.categories.forEach((c, i) => {
-    c.items.forEach(it => items[it.id] = it);
     const b = document.createElement('button');
-    b.textContent = c.title; b.onclick = () => (track('tab', c.title.replace(/^\S+\s/, '')), 0) || window.scrollTo({top: $('c' + i).offsetTop - 64, behavior: 'smooth'});
+    b.textContent = cn(c);
+    b.onclick = () => { track('tab', c.title.replace(/^\S+\s/, '')); window.scrollTo({top: $('c' + i).offsetTop - 58, behavior: 'smooth'}); };
     nav.appendChild(b);
     const sec = document.createElement('section');
     sec.id = 'c' + i;
-    sec.innerHTML = `<h2>${c.title}</h2><div class="grid">${c.items.map(card).join('')}</div>`;
+    sec.innerHTML = `<h2>${cn(c)} <small>${c.items.length}</small></h2><div class="grid">${c.items.map(card).join('')}</div>`;
     menu.appendChild(sec);
   });
-  for (const id in cart) if (!items[id]) delete cart[id];
-  menu.onclick = e => {
-    const t = e.target.closest('[data-a]');
-    if (t) return change(t.dataset.id, t.dataset.a);
-    const c = e.target.closest('.card');  // нажал на фото / название блюда
-    if (c) { const id = (c.querySelector('[id^="q_"]') || {}).id; if (id) track('tap', id.slice(2)); }
-  };
   const io = new IntersectionObserver(es => es.forEach(en => {
-    if (en.isIntersecting) [...nav.children].forEach((b, i) => b.classList.toggle('on', 'c' + i === en.target.id));
-  }), {rootMargin: '-40% 0px -55% 0px'});
+    if (!en.isIntersecting) return;
+    [...nav.children].forEach((b, i) => { const on = 'c' + i === en.target.id; b.classList.toggle('on', on); if (on) b.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'}); });
+  }), {rootMargin: '-35% 0px -60% 0px'});
   document.querySelectorAll('main section').forEach(s => io.observe(s));
   Object.keys(items).forEach(paint); updBar();
-  track('open');
+  if (sheetOpen()) renderSheet();
 }
+$('lang').onclick = e => { const b = e.target.closest('[data-l]'); if (!b || b.dataset.l === L) return;
+  L = b.dataset.l; store.set('lang', L); haptic(); track('lang', L); render(); };
 
+const pic = it => it.img ? `<img src="${it.img}" alt="" loading="lazy">` : `<div class="emo">${it.emo}</div>`;
 function card(it) {
-  return `<div class="card"><span class="tab" id="tb_${it.id}"></span><div class="in">
-    ${it.img ? `<img src="${it.img}" alt="" loading="lazy">` : '<img alt="">'}
-    <div class="b"><div class="t">${it.title}</div><div class="row"><span class="price">${rub(it.price)}</span><span id="q_${it.id}"></span></div></div></div></div>`;
+  return `<div class="card reveal" id="cd_${it.id}"><div class="ph">${pic(it)}<span class="badge" id="tb_${it.id}"></span></div>
+    <div class="b"><div class="t">${nm(it)}</div><div class="row"><span class="price">${rub(it.price)}</span><span id="q_${it.id}"></span></div></div></div>`;
 }
 function ctrl(id) {
   const q = cart[id] || 0;
@@ -303,17 +366,26 @@ function ctrl(id) {
            : `<button class="add" data-a="+" data-id="${id}">+</button>`;
 }
 function paint(id) {
+  const q = cart[id] || 0;
   const el = $('q_' + id); if (el) el.innerHTML = ctrl(id);
-  const tb = $('tb_' + id); if (tb) { tb.textContent = `в корзине: ${cart[id] || 0}`; tb.classList.toggle('on', !!cart[id]); }
+  const h = $('h_' + id); if (h) h.innerHTML = q ? `<span class="add" style="display:flex;align-items:center;justify-content:center;font-size:14px;position:absolute;right:8px;top:8px">${q}</span>` : `<button class="add" data-a="+" data-id="${id}">+</button>`;
+  const tb = $('tb_' + id); if (tb) tb.textContent = `${t('inCart')}: ${q}`;
+  const cd = $('cd_' + id); if (cd) cd.classList.toggle('in-cart', !!q);
 }
+document.body.addEventListener('click', e => {
+  if (e.target.closest('#sheet')) return;
+  const b = e.target.closest('[data-a]');
+  if (b) return change(b.dataset.id, b.dataset.a);
+  const c = e.target.closest('.card'); if (c) track('tap', c.id.slice(3));
+});
 function change(id, a, where) {
   const before = total();
   cart[id] = (cart[id] || 0) + (a === '+' ? 1 : -1);
   if (cart[id] <= 0) delete cart[id];
-  saveCart(); haptic(); paint(id);
+  haptic(); paint(id);
   track(a === '+' ? (where ? 'add_cart' : 'add') : (where ? 'remove_cart' : 'remove'), id);
   const min = M.delivery.min_sum;
-  if (M.delivery.enabled && before < min && total() >= min) toast('🎉 Доставка доступна!');
+  if (M.delivery.enabled && before < min && total() >= min) toast(t('dlToast'));
   if (sheetOpen()) renderSheet(); else updBar();
 }
 const total = () => Object.entries(cart).reduce((s, [id, q]) => s + items[id].price * q, 0);
@@ -326,7 +398,7 @@ function prog(p) {
   box.style.display = '';
   const left = d.min_sum - total(), ok = left <= 0;
   box.classList.toggle('ok', ok);
-  $(p + 'ProgT').textContent = ok ? '🚗 Доставка доступна' : `🚗 Доставка от ${rub(d.min_sum)} — осталось`;
+  $(p + 'ProgT').textContent = ok ? t('dlOk') : t('dlLeft', {m: rub(d.min_sum)});
   $(p + 'ProgV').textContent = ok ? '✓' : rub(left);
   $(p + 'Fill').style.width = Math.min(100, total() / d.min_sum * 100) + '%';
 }
@@ -335,7 +407,7 @@ function updBar() {
   $('bar').style.display = n || open ? 'block' : 'none';
   $('barProg').style.display = open ? 'none' : '';
   if (!open) prog('bar');
-  $('barL').textContent = open ? 'Оформить заказ' : `Корзина · ${n}`;
+  $('barL').textContent = open ? t('checkout') : `${t('cart')} · ${n}`;
   $('barR').textContent = rub(total());
 }
 $('barBtn').onclick = () => sheetOpen() ? submit() : openSheet();
@@ -360,7 +432,7 @@ function renderSheet() {
   if (!count()) return closeSheet();
   $('lines').innerHTML = Object.entries(cart).map(([id, q]) => {
     const it = items[id];
-    return `<div class="line">${it.img ? `<img src="${it.img}" alt="">` : ''}<div class="n">${it.title}<small>${rub(it.price * q)}</small></div>${ctrl(id)}</div>`;
+    return `<div class="line">${it.img ? `<img src="${it.img}" alt="">` : `<div class="emo">${it.emo}</div>`}<div class="n">${nm(it)}<small>${rub(it.price * q)}</small></div>${ctrl(id)}</div>`;
   }).join('');
   $('total').textContent = rub(total());
   prog('sheet');
@@ -369,21 +441,20 @@ function renderSheet() {
   $('hPick').classList.toggle('on', how === 'pickup');
   $('hDel').classList.toggle('on', how === 'delivery');
   $('hDel').classList.toggle('lock', !ok);
-  $('lockTag').textContent = `от ${rub(d.min_sum)}`;
-  $('delNote').textContent = !d.enabled ? 'Сейчас недоступна' : ok ? d.zone : `🔒 добавьте ещё ${rub(left)}`;
+  $('lockTag').textContent = `${t('from')} ${rub(d.min_sum)}`.trim();
+  $('delNote').textContent = !d.enabled ? t('dlOff') : ok ? d.zone : t('dlAdd', {m: rub(left)});
   $('pickNote').textContent = M.address;
   $('addrBox').style.display = how === 'delivery' ? 'block' : 'none';
   updBar();
 }
-$('lines').onclick = e => { const t = e.target.closest('[data-a]'); if (t) change(t.dataset.id, t.dataset.a, 'cart'); };
+$('lines').onclick = e => { const b = e.target.closest('[data-a]'); if (b) change(b.dataset.id, b.dataset.a, 'cart'); };
 $('hPick').onclick = () => { track('pickup'); how = 'pickup'; $('err').textContent = ''; renderSheet(); };
 $('hDel').onclick = () => {
   const d = M.delivery, left = d.min_sum - total();
-  if (!d.enabled) return toast('Доставка сейчас недоступна');
+  if (!d.enabled) return toast(t('dlOff'));
   if (left > 0) {
-    track('delivery_locked');
-    haptic('err'); shake($('hDel')); shake($('sheetProg'));
-    return toast(`🚗 Доставка — от ${rub(d.min_sum)}. Добавьте ещё на ${rub(left)}`);
+    track('delivery_locked'); haptic('err'); shake($('hDel')); shake($('sheetProg'));
+    return toast(t('dlLock', {m: rub(d.min_sum), l: rub(left)}));
   }
   how = 'delivery'; track('delivery'); renderSheet();
 };
@@ -395,36 +466,33 @@ async function submit() {
   const phone = $('phone').value.trim(), addr = $('addr').value.trim();
   const fail = m => { $('err').textContent = m; haptic('err'); toast(m); track('error', m); flushEv(); };
   track('submit');
-  if ((phone.match(/\d/g) || []).length < 10) return fail('Укажите номер телефона полностью');
-  if (how === 'delivery' && addr.length < 5) return fail('Укажите адрес доставки');
-  if (!tg) return fail('Откройте меню через бота в Telegram');
-  const order = {v: 1, cart, how, address: how === 'delivery' ? addr : '', phone, comment: $('comment').value.trim()};
-  sending = true; $('barL').textContent = 'Отправляем…';
-  if (!signed) {  // старая нижняя кнопка: только sendData
-    try { tg.sendData(JSON.stringify(order)); cart = {}; saveCart(); return; }
-    catch (e) { sending = false; updBar(); return fail('Не получилось. Откройте меню кнопкой под сообщением бота'); }
+  if ((phone.match(/\d/g) || []).length < 10) return fail(t('errPhone'));
+  if (how === 'delivery' && addr.length < 5) return fail(t('errAddr'));
+  if (!tg) return fail(t('errTg'));
+  const order = {v: 1, cart, how, lang: L, address: how === 'delivery' ? addr : '', phone, comment: $('comment').value.trim()};
+  sending = true; $('barL').textContent = t('sending');
+  if (!signed) {
+    try { tg.sendData(JSON.stringify(order)); cart = {}; return; }
+    catch (e) { sending = false; updBar(); return fail(t('errOld')); }
   }
   let r = null, j = {};
   try {
-    r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'application/json'},
-                          body: JSON.stringify({initData: tg.initData, order})});
+    r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({initData: tg.initData, order})});
     j = await r.json().catch(() => ({}));
   } catch (e) { r = null; }
   if (r && r.ok && j.ok) {
-    cart = {}; saveCart();
+    cart = {};
     try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
     $('doneNum').textContent = '№' + j.id;
-    $('doneTxt').textContent = how === 'pickup'
-      ? 'Заказ уже готовится. Назовите этот номер на кассе.'
-      : 'Курьер привезёт заказ по вашему адресу. Номер и статус придут в чат с ботом.';
+    $('doneTxt').textContent = how === 'pickup' ? t('donePick') : t('doneDel');
     $('done').style.display = 'flex'; $('bar').style.display = 'none';
     if (tg.MainButton) tg.MainButton.hide();
     $('doneBtn').onclick = () => { track('done_ok'); flushEv(); setTimeout(() => tg.close(), 300); };
     return;
   }
   if (r && j.error) { sending = false; updBar(); return fail(j.error); }
-  try { tg.sendData(JSON.stringify(order)); cart = {}; saveCart(); }  // запасной путь: приложение открыто нижней кнопкой
-  catch (e) { sending = false; updBar(); fail('Нет связи. Попробуйте ещё раз'); }
+  try { tg.sendData(JSON.stringify(order)); cart = {}; }
+  catch (e) { sending = false; updBar(); fail(t('errNet')); }
 }
 </script>
 </body>
