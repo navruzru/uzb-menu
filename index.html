@@ -153,17 +153,76 @@ input:focus,textarea:focus{border-color:var(--amber)}
 #toast.on{transform:translate(-50%,0)}
 .reveal{animation:up .5s both}
 @keyframes up{from{transform:translateY(14px)}}
-@media(prefers-reduced-motion:reduce){.aura,.logo i,.reveal{animation:none}}
+/* ❄️ новогодний слой */
+#snow{position:fixed;inset:0;z-index:1;pointer-events:none}
+.garland{position:fixed;top:0;left:0;right:0;height:26px;z-index:40;pointer-events:none;display:flex;justify-content:space-around;
+  padding-top:env(safe-area-inset-top)}
+.garland:before{content:"";position:absolute;left:-5%;right:-5%;top:-14px;height:28px;border-bottom:1.5px solid rgba(255,255,255,.25);border-radius:0 0 50% 50%/0 0 100% 100%}
+.garland i{width:7px;height:11px;border-radius:50% 50% 45% 45%;margin-top:9px;animation:blink 1.6s infinite}
+.garland i:nth-child(4n+1){background:#ff4f6d;color:#ff4f6d}.garland i:nth-child(4n+2){background:#ffd35c;color:#ffd35c;animation-delay:.4s}
+.garland i:nth-child(4n+3){background:#38e1ff;color:#38e1ff;animation-delay:.8s}.garland i:nth-child(4n){background:#9dff9a;color:#9dff9a;animation-delay:1.2s}
+.garland i:nth-child(odd){margin-top:13px}
+@keyframes blink{0%,100%{box-shadow:0 0 10px 2px currentColor}50%{opacity:.35;box-shadow:none}}
+.top{padding-top:22px}
+.ny{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:6px 11px;border-radius:999px;font-weight:800;font-size:12px;
+  background:linear-gradient(90deg,rgba(255,79,109,.18),rgba(56,225,255,.14));border:1px solid rgba(255,255,255,.14)}
+.hero h1{position:relative}
+.cap{position:absolute;left:-12px;top:-20px;font-size:30px;transform:rotate(-18deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+#sky{position:fixed;left:0;right:0;top:56px;height:120px;z-index:2;pointer-events:none;overflow:hidden}
+#santa{position:absolute;left:0;top:10px;width:230px;pointer-events:auto;cursor:pointer;transform:translateX(-260px);
+  animation:fly 16s linear infinite;filter:drop-shadow(0 0 10px rgba(255,211,92,.55))}
+#santa svg{width:100%;display:block;animation:bob 1.2s ease-in-out infinite alternate}
+@keyframes fly{0%{transform:translate3d(-260px,30px,0) rotate(-6deg)}55%{transform:translate3d(115vw,-10px,0) rotate(-3deg)}100%{transform:translate3d(115vw,-10px,0)}}
+@keyframes bob{to{transform:translateY(8px)}}
+.gift{position:fixed;z-index:80;pointer-events:none;font-size:26px;animation:drop 1.6s cubic-bezier(.3,.6,.5,1) forwards}
+@keyframes drop{to{transform:translate3d(var(--dx),110vh,0) rotate(var(--r))}}
+.card .badge:before{content:"🎁 "}
+#barBtn{background:linear-gradient(120deg,#ffd29a,#ffb45c 35%,#ff5a7a);position:relative;overflow:hidden}
+#barBtn:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);
+  transform:translateX(-100%);animation:shine 3.5s infinite}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.aura,.logo i,.reveal,.garland i,#santa,#santa svg,#barBtn:after{animation:none}#santa{display:none}}
 </style>
 </head>
 <body>
 <div class="aura"></div><div class="grid-bg"></div>
+<canvas id="snow"></canvas>
+<div class="garland" id="garland"></div>
+<div id="sky"><div id="santa" title="Хо-хо-хо!">
+<svg viewBox="0 0 460 120" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="gd" x1="0" x2="1"><stop offset="0" stop-color="#ffd35c" stop-opacity="0"/><stop offset="1" stop-color="#ffd35c"/></linearGradient></defs>
+  <!-- искрящийся след -->
+  <path d="M0 78 Q60 70 110 76" stroke="url(#gd)" stroke-width="3" fill="none" stroke-dasharray="2 7" stroke-linecap="round"/>
+  <!-- сани -->
+  <path d="M112 92 Q118 104 134 104 L214 104 Q226 104 230 94" stroke="#ffd35c" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M120 60 L210 60 Q222 60 218 76 L214 92 L128 92 Q116 92 116 78 Z" fill="#c8102e"/>
+  <path d="M120 64 L212 64" stroke="#ffd35c" stroke-width="3"/>
+  <!-- мешок с подарками -->
+  <ellipse cx="140" cy="50" rx="22" ry="18" fill="#7b4a2a"/><rect x="128" y="26" width="14" height="14" rx="2" fill="#38e1ff"/>
+  <rect x="146" y="30" width="12" height="12" rx="2" fill="#9dff9a"/><path d="M135 26v14M128 33h14" stroke="#ff4f6d" stroke-width="2"/>
+  <!-- Санта -->
+  <circle cx="186" cy="48" r="16" fill="#c8102e"/><circle cx="192" cy="28" r="10" fill="#f6c7a1"/>
+  <path d="M184 30 Q192 48 202 30 Q196 40 192 38 Q188 40 184 30" fill="#fff"/>
+  <path d="M182 24 Q190 6 206 14 L210 22 Q196 18 184 26 Z" fill="#c8102e"/><circle cx="211" cy="22" r="4" fill="#fff"/>
+  <rect x="181" y="21" width="24" height="5" rx="2.5" fill="#fff"/>
+  <!-- поводья -->
+  <path d="M206 52 Q260 40 300 56 M206 52 Q330 36 380 52" stroke="#ffd35c" stroke-width="1.5" fill="none"/>
+  <!-- олени -->
+  <g fill="#b07a4a" id="deer">
+    <ellipse cx="290" cy="64" rx="24" ry="10"/><path d="M308 60 L318 42 L326 44 L316 64 Z"/><ellipse cx="324" cy="40" rx="8" ry="6"/>
+    <path d="M272 70 L262 86 M280 72 L276 90 M300 72 L310 88 M306 70 L320 82" stroke="#b07a4a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M320 34 L314 22 M317 28 L310 26 M326 34 L330 20 M328 27 L336 25" stroke="#e8c89a" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  </g>
+  <use href="#deer" x="84" y="-10"/>
+  <circle cx="416" cy="30" r="4.5" fill="#ff2a2a"><animate attributeName="opacity" values="1;.4;1" dur="1s" repeatCount="indefinite"/></circle>
+</svg></div></div>
 <div class="top">
   <div class="logo"><i></i><span data-t="open"></span></div>
   <div class="lang" id="lang"><button data-l="ru">RU</button><button data-l="uz">UZ</button><button data-l="tg">TJ</button><button data-l="en">EN</button></div>
 </div>
 <section class="hero">
   <h1 id="h1"></h1>
+  <div class="ny" data-t="ny"></div>
   <div class="meta" id="meta"></div>
   <div class="perks">
     <div class="perk hot" id="perkDel"><span data-t="pDel"></span><small id="perkDelS"></small></div>
@@ -206,7 +265,7 @@ input:focus,textarea:focus{border-color:var(--amber)}
 <script>
 // ---------- тексты интерфейса ----------
 const S = {
- ru:{open:'Открыто 24/7',h1:'Узбекская<br><em>кухня</em>',pDel:'🚗 Доставка',pPick:'🍽 В кафе / с собой',pPickS:'без минимума',
+ ru:{open:'Открыто 24/7',ny:'🎄 Новогоднее меню · С Новым 2027 годом!',h1:'Узбекская<br><em>кухня</em>',pDel:'🚗 Доставка',pPick:'🍽 В кафе / с собой',pPickS:'без минимума',
    pPay:'💵 Оплата',pPayS:'при получении',hits:'🔥 Хиты',total:'Итого',how:'Как получить',addr:'Адрес',contacts:'Контакты',
    addrPh:'Дом, корпус, подъезд, квартира',comment:'Комментарий: без лука, к 19:30…',
    pd:'Телефон и адрес нужны только для выполнения заказа и удаляются после него.',policy:'Политика обработки данных',
@@ -218,7 +277,7 @@ const S = {
    errOld:'Не получилось. Откройте меню кнопкой под сообщением бота',errNet:'Нет связи. Попробуйте ещё раз',
    donePick:'Заказ уже готовится. Назовите этот номер на кассе.',doneDel:'Курьер привезёт заказ по вашему адресу. Статус придёт в чат с ботом.',
    items:'поз.'},
- uz:{open:'24/7 ochiq',h1:'O\'zbek<br><em>oshxonasi</em>',pDel:'🚗 Yetkazib berish',pPick:'🍽 Kafeda / olib ketish',pPickS:'minimumsiz',
+ uz:{open:'24/7 ochiq',ny:'🎄 Yangi yil menyusi · 2027-yil muborak!',h1:'O\'zbek<br><em>oshxonasi</em>',pDel:'🚗 Yetkazib berish',pPick:'🍽 Kafeda / olib ketish',pPickS:'minimumsiz',
    pPay:'💵 To\'lov',pPayS:'olganda',hits:'🔥 Eng mashhur',total:'Jami',how:'Qanday olasiz',addr:'Manzil',contacts:'Aloqa',
    addrPh:'Uy, korpus, podyezd, xonadon',comment:'Izoh: piyozsiz, 19:30 ga…',
    pd:'Telefon va manzil faqat buyurtma uchun kerak va keyin o\'chiriladi.',policy:'Ma\'lumotlar siyosati',
@@ -230,7 +289,7 @@ const S = {
    errOld:'Bo\'lmadi. Menyuni bot xabari ostidagi tugma orqali oching',errNet:'Aloqa yo\'q. Qayta urinib ko\'ring',
    donePick:'Buyurtma tayyorlanmoqda. Kassada shu raqamni ayting.',doneDel:'Kuryer buyurtmani manzilingizga olib boradi. Holati botga keladi.',
    items:'ta'},
- en:{open:'Open 24/7',h1:'Uzbek<br><em>kitchen</em>',pDel:'🚗 Delivery',pPick:'🍽 Dine in / takeaway',pPickS:'no minimum',
+ en:{open:'Open 24/7',ny:'🎄 New Year menu · Happy 2027!',h1:'Uzbek<br><em>kitchen</em>',pDel:'🚗 Delivery',pPick:'🍽 Dine in / takeaway',pPickS:'no minimum',
    pPay:'💵 Payment',pPayS:'on receipt',hits:'🔥 Best sellers',total:'Total',how:'How to get it',addr:'Address',contacts:'Contacts',
    addrPh:'Building, entrance, apartment',comment:'Comment: no onion, by 19:30…',
    pd:'Phone and address are used only for this order and deleted afterwards.',policy:'Privacy policy',
@@ -242,7 +301,7 @@ const S = {
    errOld:'Failed. Open the menu with the button under the bot message',errNet:'No connection. Try again',
    donePick:'Your order is being prepared. Say this number at the counter.',doneDel:'A courier will bring it to your address. Status updates come to the bot chat.',
    items:'items'},
- tg:{open:'24/7 кушода',h1:'Таомҳои<br><em>ӯзбекӣ</em>',pDel:'🚗 Расонидан',pPick:'🍽 Дар қаҳвахона / бурдан',pPickS:'бе ҳадди ақал',
+ tg:{open:'24/7 кушода',ny:'🎄 Менюи солинавӣ · Соли нави 2027 муборак!',h1:'Таомҳои<br><em>ӯзбекӣ</em>',pDel:'🚗 Расонидан',pPick:'🍽 Дар қаҳвахона / бурдан',pPickS:'бе ҳадди ақал',
    pPay:'💵 Пардохт',pPayS:'ҳангоми гирифтан',hits:'🔥 Маъмултарин',total:'Ҳамагӣ',how:'Чӣ тавр мегиред',addr:'Суроға',contacts:'Тамос',
    addrPh:'Хона, бино, даромадгоҳ, ҳуҷра',comment:'Шарҳ: бе пиёз, то соати 19:30…',
    pd:'Телефон ва суроға танҳо барои фармоиш лозим аст ва баъд нест карда мешавад.',policy:'Сиёсати маълумот',
@@ -330,6 +389,36 @@ function fmtPhone(raw) {
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { track('close'); flushEv(); } });
 
+// ❄️ снег, гирлянда, Санта
+(() => {
+  const g = $('garland'); g.innerHTML = '<i></i>'.repeat(Math.ceil(innerWidth / 26));
+  const cv = $('snow'), x = cv.getContext('2d'); let W, H, F = [];
+  const size = () => { const r = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; cv.style.width = W + 'px'; cv.style.height = H + 'px'; x.setTransform(r, 0, 0, r, 0, 0); };
+  size(); addEventListener('resize', size);
+  const N = Math.min(90, Math.round(innerWidth / 5));
+  for (let i = 0; i < N; i++) F.push({x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.4 + .6, s: Math.random() * .7 + .3, w: Math.random() * 6.28});
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  (function tick() {
+    if (document.visibilityState === 'visible') {
+      x.clearRect(0, 0, W, H); x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath();
+      for (const f of F) { f.y += f.s; f.w += .02; f.x += Math.sin(f.w) * .4;
+        if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+        x.moveTo(f.x + f.r, f.y); x.arc(f.x, f.y, f.r, 0, 6.28); }
+      x.fill();
+    }
+    requestAnimationFrame(tick);
+  })();
+  const santa = $('santa');
+  santa.addEventListener('click', ev => {
+    haptic(); track('santa');
+    const r = santa.getBoundingClientRect();
+    ['🎁','🎁','🍬','⭐','🎁','❄️','🍊'].forEach((e, i) => { const d = document.createElement('div'); d.className = 'gift'; d.textContent = e;
+      d.style.left = (r.left + r.width * .3 + i * 12) + 'px'; d.style.top = (r.top + 40) + 'px';
+      d.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); d.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+      d.style.animationDelay = i * 70 + 'ms'; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); });
+    toast('🎅 Хо-хо-хо!');
+  });
+})();
 fetch('menu.json').then(r => r.json()).then(m => { M = m; M.categories.forEach(c => c.items.forEach(it => { it.emo = it.icon || c.title.split(' ')[0]; items[it.id] = it; })); render(); track('open'); });
 
 // ---------- отрисовка (повторяется при смене языка) ----------
