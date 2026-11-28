@@ -478,8 +478,10 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 })();
 fetch('menu.json').then(r => r.json()).then(m => { M = m; M.categories.forEach(c => c.items.forEach(it => { it.emo = it.icon || c.title.split(' ')[0]; items[it.id] = it; })); render(); track('open'); });
 
-// ---------- отрисовка (повторяется при смене языка) ----------
-function render() {
+// ---------- отрисовка: build() — один раз, labels() — при смене языка (фото не перерисовываются) ----------
+let built = false;
+function render() { if (!built) { built = true; build(); } labels(); }
+function labels() {
   document.documentElement.lang = L;
   document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === L));
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
@@ -489,18 +491,24 @@ function render() {
   $('addr').placeholder = t('addrPh'); $('comment').placeholder = t('comment');
   $('meta').textContent = `📍 ${M.address}`;
   slotIdle();
+  document.querySelectorAll('[data-nm]').forEach(el => el.textContent = nm(items[el.dataset.nm]));
+  document.querySelectorAll('[data-cn]').forEach(el => el.firstChild.textContent = cn(M.categories[el.dataset.cn]) + (el.tagName === 'H2' ? ' ' : ''));
+  Object.keys(items).forEach(paint); updBar();
+  if (sheetOpen()) renderSheet();
+}
+function build() {
   $('hits').innerHTML = (M.hits || []).filter(id => items[id]).map(id => { const it = items[id];
-    return `<div class="hit">${pic(it)}<span id="h_${id}"></span><div class="ov"><b>${nm(it)}</b><span>${rub(it.price)}</span></div></div>`; }).join('');
+    return `<div class="hit">${pic(it)}<span id="h_${id}"></span><div class="ov"><b data-nm="${id}"></b><span>${rub(it.price)}</span></div></div>`; }).join('');
   const nav = $('nav'), menu = $('menu');
   nav.innerHTML = ''; menu.innerHTML = '';
   M.categories.forEach((c, i) => {
     const b = document.createElement('button');
-    b.textContent = cn(c);
+    b.dataset.cn = i; b.textContent = cn(c);
     b.onclick = () => { track('tab', c.title.replace(/^\S+\s/, '')); window.scrollTo({top: $('c' + i).offsetTop - 58, behavior: 'smooth'}); };
     nav.appendChild(b);
     const sec = document.createElement('section');
     sec.id = 'c' + i;
-    sec.innerHTML = `<h2>${cn(c)} <small>${c.items.length}</small></h2><div class="grid">${c.items.map(card).join('')}</div>`;
+    sec.innerHTML = `<h2 data-cn="${i}">${cn(c)} <small>${c.items.length}</small></h2><div class="grid">${c.items.map(card).join('')}</div>`;
     menu.appendChild(sec);
   });
   const io = new IntersectionObserver(es => es.forEach(en => {
@@ -508,16 +516,17 @@ function render() {
     [...nav.children].forEach((b, i) => { const on = 'c' + i === en.target.id; b.classList.toggle('on', on); if (on) b.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'}); });
   }), {rootMargin: '-35% 0px -60% 0px'});
   document.querySelectorAll('main section').forEach(s => io.observe(s));
-  Object.keys(items).forEach(paint); updBar();
-  if (sheetOpen()) renderSheet();
+  // догружаем все фото заранее, пока человек смотрит верх — дальше листается без ожидания
+  const pre = () => Object.values(items).forEach(it => { if (it.img) { const im = new Image(); im.decoding = 'async'; im.src = it.img; } });
+  setTimeout(pre, 400);
 }
 $('lang').onclick = e => { const b = e.target.closest('[data-l]'); if (!b || b.dataset.l === L) return;
   L = b.dataset.l; store.set('lang', L); haptic(); track('lang', L); render(); };
 
-const pic = it => it.img ? `<img src="${it.img}" alt="" loading="lazy">` : `<div class="emo">${it.emo}</div>`;
+const pic = it => it.img ? `<img src="${it.img}" alt="" decoding="async">` : `<div class="emo">${it.emo}</div>`;
 function card(it) {
   return `<div class="card reveal" id="cd_${it.id}"><div class="ph">${pic(it)}<span class="badge" id="tb_${it.id}"></span></div>
-    <div class="b"><div class="t">${nm(it)}</div><div class="row"><span class="price">${rub(it.price)}</span><span id="q_${it.id}"></span></div></div></div>`;
+    <div class="b"><div class="t" data-nm="${it.id}">${nm(it)}</div><div class="row"><span class="price">${rub(it.price)}</span><span id="q_${it.id}"></span></div></div></div>`;
 }
 function ctrl(id) {
   const q = cart[id] || 0;
