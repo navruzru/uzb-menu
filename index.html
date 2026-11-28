@@ -157,7 +157,76 @@ input:focus,textarea:focus{border-color:var(--amber)}
 .note a{color:var(--amber)}
 .err{color:#ff8a8a;font-size:13px;margin-top:6px;min-height:18px;font-weight:700}
 
-#done{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:var(--bg)}
+#done{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:var(--bg);overflow-y:auto}
+/* 📡 живой трекер */
+.stage{position:relative;width:100%;max-width:340px;height:150px;margin:6px auto 4px}
+.kz{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:64px;line-height:1}
+.chef{position:absolute;left:calc(50% - 92px);bottom:10px;font-size:54px;animation:stir 1.4s ease-in-out infinite;transform-origin:70% 90%}
+@keyframes stir{50%{transform:rotate(-12deg) translateX(6px)}}
+.steam{position:absolute;left:50%;bottom:70px;width:70px;height:70px;transform:translateX(-50%)}
+.steam i{position:absolute;bottom:0;width:10px;height:34px;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(4px);animation:rise 2.2s ease-in infinite}
+.steam i:nth-child(1){left:12px}.steam i:nth-child(2){left:30px;animation-delay:.7s}.steam i:nth-child(3){left:48px;animation-delay:1.4s}
+@keyframes rise{0%{transform:translateY(10px) scaleX(.6);opacity:0}30%{opacity:.9}100%{transform:translateY(-50px) scaleX(1.4);opacity:0}}
+.road{position:absolute;left:0;right:0;bottom:22px;height:4px;border-radius:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 14px,transparent 14px 26px)}
+.road:before{content:"🏠";position:absolute;right:-6px;bottom:2px;font-size:34px}
+.road:after{content:"🏪";position:absolute;left:-6px;bottom:2px;font-size:30px}
+.car{position:absolute;bottom:22px;left:0;font-size:44px;transition:left 1.2s cubic-bezier(.3,.7,.3,1);transform:scaleX(-1)}
+.car i{display:inline-block;font-style:normal;animation:bump .35s ease-in-out infinite alternate}
+@keyframes bump{to{transform:translateY(-3px)}}
+.bigok{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:84px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3)}}
+.steps{display:flex;align-items:center;width:100%;max-width:340px;margin:14px auto 6px}
+.steps .d{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;
+  background:var(--glass2);border:1px solid var(--line);color:var(--muted);transition:.4s}
+.steps .d.on{background:var(--neon);color:#111;border-color:transparent;box-shadow:0 0 16px rgba(255,120,140,.6)}
+.steps .d.now{animation:pulse2 1.4s infinite}
+@keyframes pulse2{50%{box-shadow:0 0 0 8px rgba(255,120,140,.15)}}
+.steps .l{flex:1;height:3px;background:var(--line);margin:0 4px;border-radius:3px;overflow:hidden}
+.steps .l b{display:block;height:100%;width:0;background:var(--neon);transition:width .8s}
+.slbl{display:flex;justify-content:space-between;width:100%;max-width:356px;margin:0 auto;font-size:11.5px;font-weight:700;color:var(--muted)}
+.slbl span.on{color:var(--text)}
+#trkTitle{font-family:var(--disp);font-size:22px;margin:14px 0 4px}
+#trkEta{color:var(--amber);font-weight:800;font-size:14px;min-height:20px}
+#done .btns2{display:flex;gap:10px;margin-top:22px}
+#trackBar{display:none;margin:14px 0 0;width:100%;border:1px solid rgba(255,180,92,.5);border-radius:16px;padding:12px 14px;background:rgba(255,180,92,.08);
+  text-align:left;font-weight:800;font-size:14px;align-items:center;gap:10px}
+#trackBar.on{display:flex}#trackBar span{flex:1}#trackBar small{display:block;color:var(--amber);font-size:12px;margin-top:2px}
+/* 🔁 повтор */
+#repeat{display:none;margin-top:12px;width:100%;border:1px dashed rgba(255,255,255,.25);background:var(--glass);border-radius:16px;padding:12px 14px;text-align:left;font-weight:800;font-size:14px}
+#repeat small{display:block;color:var(--muted);font-weight:700;font-size:12px;margin-top:2px}
+/* 🕐 по времени суток */
+.tod{margin:18px 12px 0;border-radius:22px;padding:14px;background:var(--glass);border:1px solid var(--line)}
+.tod .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tod b{font-family:var(--disp);font-size:16px}.tod small{color:var(--muted);font-weight:700;font-size:12px}
+.tod .row3{display:flex;gap:8px;margin:12px 0}
+.tod .mini{flex:1;min-width:0;text-align:center;font-size:11.5px;font-weight:700;line-height:1.2}
+.tod .mini img,.tod .mini .emo{width:100%;aspect-ratio:1;border-radius:14px;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--glass2);margin-bottom:5px}
+.tod>button{width:100%;border:0;border-radius:14px;padding:12px;font-weight:800;background:var(--text);color:#111}
+/* 🍽 карточка блюда */
+#dish{position:fixed;inset:0;z-index:55;display:none;background:rgba(0,0,0,.6)}
+#dish.on{display:block}
+#dish .pane{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;border-radius:26px 26px 0 0;background:#111018;border-top:1px solid var(--line);
+  padding-bottom:calc(18px + env(safe-area-inset-bottom));animation:slideup .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes slideup{from{transform:translateY(100%)}}
+#dish .big{width:100%;aspect-ratio:1.15;object-fit:cover;display:block}
+#dish .bigemo{width:100%;aspect-ratio:1.6;display:flex;align-items:center;justify-content:center;font-size:110px;background:radial-gradient(circle,rgba(255,180,92,.18),transparent 70%)}
+#dish .x{position:absolute;right:14px;top:14px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.55);font-size:18px}
+#dish .in2{padding:16px}
+#dish h4{font-family:var(--disp);font-size:22px;margin:0 0 6px;line-height:1.15}
+#dish .ds{color:var(--muted);font-size:14px;line-height:1.45;margin-bottom:12px}
+#dish .pr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#dish .pr .price{font-size:20px}
+#dish .pair{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+#dish .pair .mini{flex:none;width:104px;border-radius:16px;background:var(--glass);border:1px solid var(--line);padding:6px;font-size:12px;font-weight:700;position:relative}
+#dish .pair .mini img,#dish .pair .mini .emo{width:100%;aspect-ratio:1;border-radius:11px;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:32px;background:var(--glass2)}
+#dish .pair .mini .p{color:var(--amber);font-family:var(--disp);font-size:11px;margin-top:3px}
+#dish .pair .mini .add{position:absolute;right:10px;top:10px;width:28px;height:28px;font-size:16px}
+/* ✨ заставка */
+#splash{position:fixed;inset:0;z-index:100;background:#07070b;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .45s,transform .45s}
+#splash.out{opacity:0;transform:scale(1.08);pointer-events:none}
+#splash .kz{position:relative;left:auto;bottom:auto;transform:none;font-size:86px}
+#splash .steam{bottom:auto;top:-62px}
+#splash .nm{font-family:var(--disp);font-weight:800;font-size:26px;margin-top:16px;background:var(--neon);-webkit-background-clip:text;background-clip:text;color:transparent;animation:up .7s both .15s}
 #done .lbl{color:var(--muted);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
 #done .num{font-family:var(--disp);font-weight:800;font-size:96px;line-height:1;margin:10px 0 6px;background:var(--neon);-webkit-background-clip:text;background-clip:text;color:transparent}
 #done h3{font-family:var(--disp);font-size:22px;margin:8px 0 10px}
@@ -212,6 +281,7 @@ body.w-night .aura{background:radial-gradient(40% 30% at 80% 8%,rgba(120,140,255
 </style>
 </head>
 <body>
+<div id="splash"><div style="position:relative"><div class="steam"><i></i><i></i><i></i></div><div class="kz">🍲</div></div><div class="nm">Uzbek kitchen</div></div>
 <div class="aura"></div><div class="grid-bg"></div>
 <canvas id="snow"></canvas>
 <div class="garland" id="garland"></div>
@@ -250,6 +320,8 @@ body.w-night .aura{background:radial-gradient(40% 30% at 80% 8%,rgba(120,140,255
 <section class="hero"><div class="wx" id="wx"></div>
   <h1 id="h1"></h1>
   <div class="meta" id="meta"></div>
+  <button id="trackBar"><span id="tbTxt"></span>›</button>
+  <button id="repeat"></button>
   <div class="slot" id="slot">
     <div class="hd"><b><span data-t="slotT"></span><small data-t="slotS"></small></b><span style="font-size:30px">🎰</span></div>
     <div class="reels"><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div></div>
@@ -257,6 +329,7 @@ body.w-night .aura{background:radial-gradient(40% 30% at 80% 8%,rgba(120,140,255
     <div class="btns"><button id="spin" data-t="spin"></button><button id="takeAll"></button></div>
   </div>
 </section>
+<div class="tod" id="tod"></div>
 <h2 id="hitsH"></h2>
 <div class="hits" id="hits"></div>
 <nav id="nav"></nav>
@@ -287,12 +360,17 @@ body.w-night .aura{background:radial-gradient(40% 30% at 80% 8%,rgba(120,140,255
 </section>
 <div id="toast"></div>
 <section id="done"><div class="lbl" data-t="yourNum"></div><div class="num" id="doneNum"></div>
-  <h3 data-t="accepted"></h3><p id="doneTxt"></p><button id="doneBtn" data-t="ok"></button></section>
+  <div class="stage" id="stage"></div>
+  <div class="steps" id="steps"></div><div class="slbl" id="slbl"></div>
+  <div id="trkTitle"></div><div id="trkEta"></div>
+  <p id="doneTxt" style="margin-top:10px"></p>
+  <div class="btns2"><button id="doneBtn" data-t="trkClose"></button></div></section>
+<div id="dish"><div class="pane" id="dishPane"></div></div>
 
 <script>
 // ---------- тексты интерфейса ----------
 const S = {
- ru:{open:'Открыто 24/7',slotT:'Не знаешь, что взять?',slotS:'Крутани — соберём обед за тебя',spin:'Крутить 🎰',again:'Ещё раз',addAll:'Взять всё · {m}',added:'Обед в корзине!',h1:'Узбекская<br><em>кухня</em>',pDel:'🚗 Доставка',pPick:'🍽 В кафе / с собой',pPickS:'без минимума',
+ ru:{open:'Открыто 24/7',trkAcc:'Принят',trkCook:'Готовится',trkReady:'Готов',trkWay:'В пути',trkDone:'Выполнен',trkCancel:'Заказ отменён',trkCookT:'👨‍🍳 Повар уже у казана',trkReadyP:'🎉 Готово! Подходите к кассе',trkReadyD:'🍱 Готово, ищем курьера',trkWayT:'🚗 Курьер едет к вам',trkDoneT:'👌 Приятного аппетита!',trkEta:'≈ {m} мин',trkSoon:'Вот-вот будет готов',trkClose:'Свернуть',trkMy:'Ваш заказ №{n}',repeat:'🔁 Повторить прошлый заказ',pair:'С этим вкуснее',todM:'☀️ Утренний набор',todD:'🍽 Бизнес-обед',todE:'🌆 Ужин на славу',todN:'🌙 Ночной перекус',todS:'под время суток',takeSet:'Взять набор · {m}',added2:'Набор в корзине!',slotT:'Не знаешь, что взять?',slotS:'Крутани — соберём обед за тебя',spin:'Крутить 🎰',again:'Ещё раз',addAll:'Взять всё · {m}',added:'Обед в корзине!',h1:'Узбекская<br><em>кухня</em>',pDel:'🚗 Доставка',pPick:'🍽 В кафе / с собой',pPickS:'без минимума',
    pPay:'💵 Оплата',pPayS:'при получении',hits:'🔥 Хиты',total:'Итого',how:'Как получить',addr:'Адрес',contacts:'Контакты',
    addrPh:'Дом, корпус, подъезд, квартира',comment:'Комментарий: без лука, к 19:30…',
    pd:'Телефон и адрес нужны только для выполнения заказа и удаляются после него.',policy:'Политика обработки данных',
@@ -304,7 +382,7 @@ const S = {
    errOld:'Не получилось. Откройте меню кнопкой под сообщением бота',errNet:'Нет связи. Попробуйте ещё раз',
    donePick:'Заказ уже готовится. Назовите этот номер на кассе.',doneDel:'Курьер привезёт заказ по вашему адресу. Статус придёт в чат с ботом.',
    items:'поз.'},
- uz:{open:'24/7 ochiq',slotT:'Nima olishni bilmayapsizmi?',slotS:'Aylantiring — tushlikni o\'zimiz tanlaymiz',spin:'Aylantirish 🎰',again:'Yana',addAll:'Hammasini olish · {m}',added:'Tushlik savatda!',h1:'O\'zbek<br><em>oshxonasi</em>',pDel:'🚗 Yetkazib berish',pPick:'🍽 Kafeda / olib ketish',pPickS:'minimumsiz',
+ uz:{open:'24/7 ochiq',trkAcc:'Qabul',trkCook:'Tayyorlanmoqda',trkReady:'Tayyor',trkWay:'Yo\'lda',trkDone:'Bajarildi',trkCancel:'Buyurtma bekor qilindi',trkCookT:'👨‍🍳 Oshpaz qozon yonida',trkReadyP:'🎉 Tayyor! Kassaga keling',trkReadyD:'🍱 Tayyor, kuryer qidirilmoqda',trkWayT:'🚗 Kuryer yo\'lda',trkDoneT:'👌 Yoqimli ishtaha!',trkEta:'≈ {m} daq',trkSoon:'Hademay tayyor',trkClose:'Yopish',trkMy:'Buyurtmangiz №{n}',repeat:'🔁 Oldingi buyurtmani takrorlash',pair:'Bunga mos',todM:'☀️ Nonushta to\'plami',todD:'🍽 Biznes-tushlik',todE:'🌆 Kechki ovqat',todN:'🌙 Tungi tamaddi',todS:'vaqtga qarab',takeSet:'To\'plamni olish · {m}',added2:'To\'plam savatda!',slotT:'Nima olishni bilmayapsizmi?',slotS:'Aylantiring — tushlikni o\'zimiz tanlaymiz',spin:'Aylantirish 🎰',again:'Yana',addAll:'Hammasini olish · {m}',added:'Tushlik savatda!',h1:'O\'zbek<br><em>oshxonasi</em>',pDel:'🚗 Yetkazib berish',pPick:'🍽 Kafeda / olib ketish',pPickS:'minimumsiz',
    pPay:'💵 To\'lov',pPayS:'olganda',hits:'🔥 Eng mashhur',total:'Jami',how:'Qanday olasiz',addr:'Manzil',contacts:'Aloqa',
    addrPh:'Uy, korpus, podyezd, xonadon',comment:'Izoh: piyozsiz, 19:30 ga…',
    pd:'Telefon va manzil faqat buyurtma uchun kerak va keyin o\'chiriladi.',policy:'Ma\'lumotlar siyosati',
@@ -316,7 +394,7 @@ const S = {
    errOld:'Bo\'lmadi. Menyuni bot xabari ostidagi tugma orqali oching',errNet:'Aloqa yo\'q. Qayta urinib ko\'ring',
    donePick:'Buyurtma tayyorlanmoqda. Kassada shu raqamni ayting.',doneDel:'Kuryer buyurtmani manzilingizga olib boradi. Holati botga keladi.',
    items:'ta'},
- en:{open:'Open 24/7',slotT:'Can\'t decide?',slotS:'Spin it — we\'ll build your meal',spin:'Spin 🎰',again:'Again',addAll:'Take all · {m}',added:'Meal added to cart!',h1:'Uzbek<br><em>kitchen</em>',pDel:'🚗 Delivery',pPick:'🍽 Dine in / takeaway',pPickS:'no minimum',
+ en:{open:'Open 24/7',trkAcc:'Accepted',trkCook:'Cooking',trkReady:'Ready',trkWay:'On the way',trkDone:'Done',trkCancel:'Order cancelled',trkCookT:'👨‍🍳 The chef is at the kazan',trkReadyP:'🎉 Ready! Come to the counter',trkReadyD:'🍱 Ready, finding a courier',trkWayT:'🚗 Courier is on the way',trkDoneT:'👌 Enjoy your meal!',trkEta:'≈ {m} min',trkSoon:'Almost ready',trkClose:'Minimize',trkMy:'Your order №{n}',repeat:'🔁 Repeat last order',pair:'Goes great with',todM:'☀️ Morning set',todD:'🍽 Business lunch',todE:'🌆 Dinner set',todN:'🌙 Night snack',todS:'picked for now',takeSet:'Take the set · {m}',added2:'Set added to cart!',slotT:'Can\'t decide?',slotS:'Spin it — we\'ll build your meal',spin:'Spin 🎰',again:'Again',addAll:'Take all · {m}',added:'Meal added to cart!',h1:'Uzbek<br><em>kitchen</em>',pDel:'🚗 Delivery',pPick:'🍽 Dine in / takeaway',pPickS:'no minimum',
    pPay:'💵 Payment',pPayS:'on receipt',hits:'🔥 Best sellers',total:'Total',how:'How to get it',addr:'Address',contacts:'Contacts',
    addrPh:'Building, entrance, apartment',comment:'Comment: no onion, by 19:30…',
    pd:'Phone and address are used only for this order and deleted afterwards.',policy:'Privacy policy',
@@ -328,7 +406,7 @@ const S = {
    errOld:'Failed. Open the menu with the button under the bot message',errNet:'No connection. Try again',
    donePick:'Your order is being prepared. Say this number at the counter.',doneDel:'A courier will bring it to your address. Status updates come to the bot chat.',
    items:'items'},
- tg:{open:'24/7 кушода',slotT:'Намедонед чӣ гиред?',slotS:'Чарх занед — хӯроки шуморо мо интихоб мекунем',spin:'Чарх задан 🎰',again:'Боз',addAll:'Ҳамаашро гирифтан · {m}',added:'Хӯрок дар сабад!',h1:'Таомҳои<br><em>ӯзбекӣ</em>',pDel:'🚗 Расонидан',pPick:'🍽 Дар қаҳвахона / бурдан',pPickS:'бе ҳадди ақал',
+ tg:{open:'24/7 кушода',trkAcc:'Қабул шуд',trkCook:'Тайёр мешавад',trkReady:'Тайёр',trkWay:'Дар роҳ',trkDone:'Иҷро шуд',trkCancel:'Фармоиш бекор шуд',trkCookT:'👨‍🍳 Ошпаз дар назди қазон',trkReadyP:'🎉 Тайёр! Ба касса биёед',trkReadyD:'🍱 Тайёр, курйер ҷустуҷӯ мешавад',trkWayT:'🚗 Курйер дар роҳ аст',trkDoneT:'👌 Иштиҳои гуворо!',trkEta:'≈ {m} дақ',trkSoon:'Ҳозир тайёр мешавад',trkClose:'Пӯшидан',trkMy:'Фармоиши шумо №{n}',repeat:'🔁 Такрори фармоиши гузашта',pair:'Бо ин болаззаттар',todM:'☀️ Маҷмӯи субҳона',todD:'🍽 Хӯроки нисфирӯзӣ',todE:'🌆 Хӯроки шом',todN:'🌙 Газаки шабона',todS:'аз рӯи вақт',takeSet:'Маҷмӯъро гирифтан · {m}',added2:'Маҷмӯъ дар сабад!',slotT:'Намедонед чӣ гиред?',slotS:'Чарх занед — хӯроки шуморо мо интихоб мекунем',spin:'Чарх задан 🎰',again:'Боз',addAll:'Ҳамаашро гирифтан · {m}',added:'Хӯрок дар сабад!',h1:'Таомҳои<br><em>ӯзбекӣ</em>',pDel:'🚗 Расонидан',pPick:'🍽 Дар қаҳвахона / бурдан',pPickS:'бе ҳадди ақал',
    pPay:'💵 Пардохт',pPayS:'ҳангоми гирифтан',hits:'🔥 Маъмултарин',total:'Ҳамагӣ',how:'Чӣ тавр мегиред',addr:'Суроға',contacts:'Тамос',
    addrPh:'Хона, бино, даромадгоҳ, ҳуҷра',comment:'Шарҳ: бе пиёз, то соати 19:30…',
    pd:'Телефон ва суроға танҳо барои фармоиш лозим аст ва баъд нест карда мешавад.',policy:'Сиёсати маълумот',
@@ -361,7 +439,8 @@ function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.
 function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
 
 // 📡 эфир для владельца: события копятся и уходят пачкой
-const EV_URL = 'https://worker-production-6355a0a9.up.railway.app/event';
+const API_BASE = 'https://worker-production-6355a0a9.up.railway.app';
+const EV_URL = API_BASE + '/event';
 let evq = [], evt = null;
 function track(e, x) {
   if (!signed) return;
@@ -476,7 +555,11 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
     toast('🎅 Хо-хо-хо!');
   });
 })();
-fetch('menu.json').then(r => r.json()).then(m => { M = m; M.categories.forEach(c => c.items.forEach(it => { it.emo = it.icon || c.title.split(' ')[0]; items[it.id] = it; })); render(); track('open'); });
+const splashT0 = Date.now();
+function hideSplash() { const sp = $('splash'); if (!sp) return; setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 500); }, Math.max(0, 1100 - (Date.now() - splashT0))); }
+try { if (sessionStorage.getItem('splash')) $('splash').remove(); sessionStorage.setItem('splash', '1'); } catch (e) {}
+if ($('splash')) document.querySelector('#splash .nm').innerHTML = t('h1').replace('<br>', ' ').replace(/<\/?em>/g, '');
+fetch('menu.json').then(r => r.json()).then(m => { hideSplash(); M = m; M.categories.forEach(c => c.items.forEach(it => { it.emo = it.icon || c.title.split(' ')[0]; items[it.id] = it; })); render(); track('open'); });
 
 // ---------- отрисовка: build() — один раз, labels() — при смене языка (фото не перерисовываются) ----------
 let built = false;
@@ -493,10 +576,14 @@ function labels() {
   slotIdle();
   document.querySelectorAll('[data-nm]').forEach(el => el.textContent = nm(items[el.dataset.nm]));
   document.querySelectorAll('[data-cn]').forEach(el => el.firstChild.textContent = cn(M.categories[el.dataset.cn]) + (el.tagName === 'H2' ? ' ' : ''));
+  renderTod(); renderRepeat(); if (trk) drawTracker();
+  if (dishId) openDish(dishId);
   Object.keys(items).forEach(paint); updBar();
   if (sheetOpen()) renderSheet();
 }
 function build() {
+  M.categories.forEach(c => c.items.forEach(it => catOf[it.id] = c.id));
+  if (trk) poll();
   $('hits').innerHTML = (M.hits || []).filter(id => items[id]).map(id => { const it = items[id];
     return `<div class="hit">${pic(it)}<span id="h_${id}"></span><div class="ov"><b data-nm="${id}"></b><span>${rub(it.price)}</span></div></div>`; }).join('');
   const nav = $('nav'), menu = $('menu');
@@ -523,6 +610,131 @@ function build() {
 $('lang').onclick = e => { const b = e.target.closest('[data-l]'); if (!b || b.dataset.l === L) return;
   L = b.dataset.l; store.set('lang', L); haptic(); track('lang', L); render(); };
 
+
+// ---------- 🍽 карточка блюда на весь экран ----------
+const DESC = {
+  plov: {ru:'Рис девзира, говядина, жёлтая морковь, нут и чеснок — томится в казане на хлопковом масле.', uz:'Devzira guruch, mol go\'shti, sariq sabzi, no\'xat va sarimsoq — qozonda damlangan.', tg:'Биринҷи девзира, гӯшти гов, сабзии зард, нахӯд ва сирпиёз — дар қазон дам мехӯрад.', en:'Devzira rice, beef, yellow carrot, chickpeas and garlic, slow-cooked in a kazan.'},
+  lagman_uz: {ru:'Тянутая вручную лапша в наваристом бульоне с говядиной, перцем и овощами.', uz:'Qo\'lda cho\'zilgan lag\'mon, mol go\'shti va sabzavotli quyuq sho\'rvada.', tg:'Угрои дастӣ дар шӯрбои ғализ бо гӯшти гов ва сабзавот.', en:'Hand-pulled noodles in a rich broth with beef, peppers and vegetables.'},
+  lagman: {ru:'Тянутая лапша, обжаренная в казане с говядиной и овощами.', uz:'Qozonda mol go\'shti va sabzavot bilan qovurilgan lag\'mon.', tg:'Угрои бирёншуда бо гӯшт ва сабзавот.', en:'Pulled noodles wok-fried with beef and vegetables.'},
+  shash_lamb: {ru:'Сочная баранина на углях, маринованный лук и соус.', uz:'Cho\'g\'da pishgan qo\'y go\'shti, marinadlangan piyoz va sous.', tg:'Гӯшти гӯсфанд дар ангишт, пиёзи маринадшуда ва чошнӣ.', en:'Juicy lamb grilled over coals, pickled onion and sauce.'},
+  kazan_kebab: {ru:'Говядина с картофелем, обжаренные в казане до золотой корочки.', uz:'Qozonda qizartirilgan mol go\'shti va kartoshka.', tg:'Гӯшти гов бо картошка дар қазон бирён.', en:'Beef and potatoes fried golden in a kazan.'},
+  manty: {ru:'Тонкое тесто, рубленое мясо с луком, на пару. Со сметаной.', uz:'Yupqa xamir, piyozli qiyma, bug\'da pishgan. Qaymoq bilan.', tg:'Хамири тунук, гӯшти майда бо пиёз, дар буғ. Бо қаймоқ.', en:'Thin dough, minced meat with onion, steamed. With sour cream.'},
+  samsa: {ru:'Слоёная самса из тандыра с сочной говядиной и луком.', uz:'Tandirda pishgan qatlama somsa, mol go\'shti va piyoz.', tg:'Самбӯсаи қабат-қабат аз танӯр бо гӯшти гов.', en:'Flaky tandoor samsa with juicy beef and onion.'},
+  shurpa: {ru:'Прозрачный бульон, крупные куски говядины, картофель и морковь.', uz:'Tiniq sho\'rva, yirik mol go\'shti, kartoshka va sabzi.', tg:'Шӯрбои шаффоф, гӯшти калон, картошка ва сабзӣ.', en:'Clear broth with big pieces of beef, potato and carrot.'},
+  achichuk: {ru:'Помидоры, лук и зелень — лучший друг плова.', uz:'Pomidor, piyoz va ko\'kat — oshning eng yaxshi do\'sti.', tg:'Помидор, пиёз ва кабудӣ — дӯсти беҳтарини палав.', en:'Tomato, onion and herbs — plov\'s best friend.'},
+};
+const PAIR = {hot:['achichuk','lepeshka','tea_pot'], noodles:['achichuk','lepeshka','tea_pot'], soup:['lepeshka','patyr','tea_pot'],
+  grill:['achichuk','fri','sauce','lepeshka'], chicken:['rice','pure','greek'], salad:['lepeshka','tea'], side:['shash_chick','sauce'],
+  bake:['tea_pot','suzma'], street:['fri','tea'], tea:['pahlava','samsa']};
+const catOf = {};
+let dishId = null;
+function openDish(id) {
+  const it = items[id]; if (!it) return;
+  dishId = id; track('tap', id);
+  const pr = (PAIR[catOf[id]] || []).filter(x => items[x] && x !== id).slice(0, 3);
+  const d = DESC[id] ? (DESC[id][L] || DESC[id].ru) : '';
+  $('dishPane').innerHTML = `${it.img ? `<img class="big" src="${it.img}" alt="">` : `<div class="bigemo">${it.emo}</div>`}
+    <button class="x" id="dishX">✕</button><div class="in2"><h4>${nm(it)}</h4>${d ? `<div class="ds">${d}</div>` : ''}
+    <div class="pr"><span class="price">${rub(it.price)}</span><span id="dq_${id}">${ctrl(id)}</span></div>
+    ${pr.length ? `<div class="sec">${t('pair')}</div><div class="pair">${pr.map(x => `<div class="mini">${items[x].img ? `<img src="${items[x].img}" alt="">` : `<div class="emo">${items[x].emo}</div>`}
+      <button class="add" data-a="+" data-id="${x}">+</button>${nm(items[x])}<div class="p">${rub(items[x].price)}</div></div>`).join('')}</div>` : ''}</div>`;
+  $('dish').classList.add('on');
+  if (tg && tg.BackButton) tg.BackButton.show();
+}
+function closeDish() { $('dish').classList.remove('on'); dishId = null; if (tg && tg.BackButton && !sheetOpen()) tg.BackButton.hide(); }
+$('dish').addEventListener('click', e => {
+  if (e.target.id === 'dish' || e.target.id === 'dishX') return closeDish();
+  const b = e.target.closest('[data-a]');
+  if (b) { change(b.dataset.id, b.dataset.a, 'dish'); const q = $('dq_' + dishId); if (q) q.innerHTML = ctrl(dishId);
+    if (b.closest('.pair')) toast('✓ ' + nm(items[b.dataset.id])); }
+});
+
+// ---------- 🕐 набор по времени суток ----------
+function todSet() {
+  const h = new Date(Date.now() + (new Date().getTimezoneOffset() + 180) * 60000).getHours();  // время по Москве
+  if (h >= 6 && h < 11) return ['todM', ['samsa', 'samsa_tri', 'tea_pot']];
+  if (h >= 11 && h < 17) return ['todD', ['shurpa', 'plov', 'achichuk']];
+  if (h >= 17 && h < 23) return ['todE', ['shash_lamb', 'lagman_uz', 'tea_pot']];
+  return ['todN', ['lagman', 'samsa', 'tea']];
+}
+function renderTod() {
+  const [k, ids0] = todSet(), ids = ids0.filter(x => items[x]);
+  if (!ids.length) return $('tod').style.display = 'none';
+  const sum = ids.reduce((a, x) => a + items[x].price, 0);
+  $('tod').innerHTML = `<div class="hd"><b>${t(k)}</b><small>${t('todS')}</small></div><div class="row3">${ids.map(x => `<div class="mini" data-open="${x}">${items[x].img ? `<img src="${items[x].img}" alt="">` : `<div class="emo">${items[x].emo}</div>`}${nm(items[x])}</div>`).join('')}</div>
+    <button id="todBtn">${t('takeSet', {m: rub(sum)})}</button>`;
+  $('todBtn').onclick = () => { ids.forEach(x => change(x, '+')); track('tod_take', k); toast('✓ ' + t('added2')); };
+}
+
+// ---------- 🔁 повторить прошлый заказ ----------
+function renderRepeat() {
+  let last = null; try { last = JSON.parse(store.get('lastCart') || 'null'); } catch (e) {}
+  const ok = last && Object.keys(last).filter(id => items[id]);
+  if (!ok || !ok.length) return $('repeat').style.display = 'none';
+  const n = ok.reduce((a, id) => a + last[id], 0), sum = ok.reduce((a, id) => a + items[id].price * last[id], 0);
+  $('repeat').style.display = 'block';
+  $('repeat').innerHTML = `${t('repeat')}<small>${ok.slice(0, 3).map(id => nm(items[id])).join(', ')}${ok.length > 3 ? '…' : ''} · ${rub(sum)}</small>`;
+  $('repeat').onclick = () => { ok.forEach(id => { for (let i = 0; i < last[id]; i++) change(id, '+'); }); track('repeat'); openSheet(); };
+}
+
+// ---------- 📡 живой трекер заказа ----------
+const ST_URL = API_BASE + '/status';
+let trk = null, trkTimer = null;
+function trkSave(o) { trk = o; store.set('lastOrder', JSON.stringify(o)); }
+function stepsFor(how) { return how === 'delivery' ? ['trkAcc', 'trkCook', 'trkReady', 'trkWay', 'trkDone'] : ['trkAcc', 'trkCook', 'trkReady']; }
+function stageIdx(o) {
+  if (o.status === 'cancel') return -1;
+  if (o.how === 'delivery') return {new: 0, kitchen: 0, cooking: 1, ready: 2, onway: 3, done: 4}[o.status] ?? 1;
+  if (o.status === 'done' || o.age >= o.eta) return 2;   // в кафе: готовность — по времени
+  return 1;
+}
+function drawTracker() {
+  const o = trk; if (!o) return;
+  const st = stepsFor(o.how), i = stageIdx(o);
+  $('doneNum').textContent = '№' + o.id;
+  $('steps').innerHTML = st.map((k, j) => (j ? `<div class="l"><b style="width:${j <= i ? 100 : 0}%"></b></div>` : '') +
+    `<div class="d ${j <= i ? 'on' : ''} ${j === i && j < st.length - 1 ? 'now' : ''}">${j < i || j === st.length - 1 && i === j ? '✓' : j + 1}</div>`).join('');
+  $('slbl').innerHTML = st.map((k, j) => `<span class="${j <= i ? 'on' : ''}">${t(k)}</span>`).join('');
+  let stage = '', title = '', eta = '';
+  const left = Math.max(0, Math.ceil((o.eta - o.age) / 60));
+  if (i === -1) { stage = '<div class="bigok">❌</div>'; title = t('trkCancel'); }
+  else if (o.how === 'delivery' && i >= 3) {
+    stage = `<div class="road"></div><div class="car" id="car" style="left:${i === 4 ? 'calc(100% - 70px)' : '8%'}"><i>🚗</i></div>`;
+    title = t(i === 4 ? 'trkDoneT' : 'trkWayT');
+  } else if (i === st.length - 1 || o.how === 'delivery' && i === 2) {
+    stage = '<div class="bigok">🍱</div>'; title = o.how === 'delivery' ? t('trkReadyD') : t('trkReadyP');
+  } else {
+    stage = '<div class="steam"><i></i><i></i><i></i></div><div class="chef">👨‍🍳</div><div class="kz">🍲</div>';
+    title = t('trkCookT'); eta = left > 1 ? t('trkEta', {m: left}) : t('trkSoon');
+  }
+  if ($('stage').dataset.k !== title) { $('stage').innerHTML = stage; $('stage').dataset.k = title; }
+  if (o.how === 'delivery' && i === 3) setTimeout(() => { const c = $('car'); if (c) c.style.left = '58%'; }, 60);
+  $('trkTitle').textContent = title; $('trkEta').textContent = eta;
+  $('doneTxt').textContent = i >= 0 && i < st.length - 1 ? (o.how === 'pickup' ? t('donePick') : t('doneDel')) : '';
+  const fin = i === -1 || o.status === 'done' || (o.how !== 'delivery' && i === 2 && o.age > o.eta + 3600);
+  $('tbTxt').innerHTML = `${t('trkMy', {n: o.id})}<small>${title}${eta ? ' · ' + eta : ''}</small>`;
+  $('trackBar').classList.toggle('on', !fin && $('done').style.display !== 'flex');
+  return fin;
+}
+async function poll() {
+  clearTimeout(trkTimer);
+  if (!trk || !signed) return;
+  try {
+    const r = await fetch(ST_URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({initData: tg.initData, id: trk.id})});
+    const j = await r.json();
+    if (j.ok) { const prev = trk.status; trkSave({id: j.id, how: j.how, status: j.status, age: j.age, eta: j.eta, at: Date.now()});
+      if (prev && prev !== j.status) { haptic(); try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {} } }
+    else if (r.status === 404) { trk = null; store.set('lastOrder', ''); $('trackBar').classList.remove('on'); return; }
+  } catch (e) { if (trk) trk.age += 15; }
+  if (drawTracker()) { store.set('lastOrder', ''); return; }
+  trkTimer = setTimeout(poll, 15000);
+}
+function openTracker() { $('done').style.display = 'flex'; $('bar').style.display = 'none'; $('trackBar').classList.remove('on'); drawTracker(); track('tracker'); }
+$('trackBar').onclick = openTracker;
+$('doneBtn').onclick = () => { track('done_ok'); $('done').style.display = 'none'; drawTracker(); updBar(); };
+(() => { try { const o = JSON.parse(store.get('lastOrder') || 'null');
+  if (o && Date.now() - o.at < 4 * 3600e3) { o.age += Math.round((Date.now() - o.at) / 1000); trk = o; } } catch (e) {} })();
+
 const pic = it => it.img ? `<img src="${it.img}" alt="" decoding="async">` : `<div class="emo">${it.emo}</div>`;
 function card(it) {
   return `<div class="card reveal" id="cd_${it.id}"><div class="ph">${pic(it)}<span class="badge" id="tb_${it.id}"></span></div>
@@ -541,10 +753,12 @@ function paint(id) {
   const cd = $('cd_' + id); if (cd) cd.classList.toggle('in-cart', !!q);
 }
 document.body.addEventListener('click', e => {
-  if (e.target.closest('#sheet')) return;
+  if (e.target.closest('#sheet') || e.target.closest('#dish') || e.target.closest('#done')) return;
   const b = e.target.closest('[data-a]');
   if (b) return change(b.dataset.id, b.dataset.a);
-  const c = e.target.closest('.card'); if (c) track('tap', c.id.slice(3));
+  const o = e.target.closest('[data-open]'); if (o) return openDish(o.dataset.open);
+  const c = e.target.closest('.card'); if (c) return openDish(c.id.slice(3));
+  const h = e.target.closest('.hit'); if (h) { const s = h.querySelector('[data-nm]'); if (s) openDish(s.dataset.nm); }
 });
 function change(id, a, where) {
   const before = total();
@@ -632,7 +846,7 @@ function closeSheet() {
   Object.keys(items).forEach(paint); updBar();
 }
 $('back').onclick = () => { track('back'); closeSheet(); };
-if (tg && tg.BackButton) tg.BackButton.onClick(closeSheet);
+if (tg && tg.BackButton) tg.BackButton.onClick(() => dishId ? closeDish() : closeSheet());
 
 function renderSheet() {
   if (!count()) return closeSheet();
@@ -665,7 +879,7 @@ $('hDel').onclick = () => {
   how = 'delivery'; track('delivery'); renderSheet();
 };
 
-const API = 'https://worker-production-6355a0a9.up.railway.app/order';
+const API = API_BASE + '/order';
 let sending = false;
 async function submit() {
   if (sending) return;
@@ -687,13 +901,12 @@ async function submit() {
     j = await r.json().catch(() => ({}));
   } catch (e) { r = null; }
   if (r && r.ok && j.ok) {
-    cart = {};
+    store.set('lastCart', JSON.stringify(cart));
+    cart = {}; sending = false; closeSheet(); Object.keys(items).forEach(paint); renderRepeat();
     try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
-    $('doneNum').textContent = '№' + j.id;
-    $('doneTxt').textContent = how === 'pickup' ? t('donePick') : t('doneDel');
-    $('done').style.display = 'flex'; $('bar').style.display = 'none';
-    if (tg.MainButton) tg.MainButton.hide();
-    $('doneBtn').onclick = () => { track('done_ok'); flushEv(); setTimeout(() => tg.close(), 300); };
+    trkSave({id: j.id, how, status: 'cooking', age: 0, eta: how === 'delivery' ? 2700 : 1200, at: Date.now()});
+    openTracker(); if (tg.MainButton) tg.MainButton.hide();
+    trkTimer = setTimeout(poll, 8000);
     return;
   }
   if (r && j.error) { sending = false; updBar(); return fail(j.error); }
