@@ -160,7 +160,7 @@ input:focus,textarea:focus{border-color:var(--amber)}
 <div class="aura"></div><div class="grid-bg"></div>
 <div class="top">
   <div class="logo"><i></i><span data-t="open"></span></div>
-  <div class="lang" id="lang"><button data-l="ru">RU</button><button data-l="uz">UZ</button><button data-l="en">EN</button></div>
+  <div class="lang" id="lang"><button data-l="ru">RU</button><button data-l="uz">UZ</button><button data-l="tg">TJ</button><button data-l="en">EN</button></div>
 </div>
 <section class="hero">
   <h1 id="h1"></h1>
@@ -242,6 +242,18 @@ const S = {
    errOld:'Failed. Open the menu with the button under the bot message',errNet:'No connection. Try again',
    donePick:'Your order is being prepared. Say this number at the counter.',doneDel:'A courier will bring it to your address. Status updates come to the bot chat.',
    items:'items'},
+ tg:{open:'24/7 кушода',h1:'Таомҳои<br><em>ӯзбекӣ</em>',pDel:'🚗 Расонидан',pPick:'🍽 Дар қаҳвахона / бурдан',pPickS:'бе ҳадди ақал',
+   pPay:'💵 Пардохт',pPayS:'ҳангоми гирифтан',hits:'🔥 Маъмултарин',total:'Ҳамагӣ',how:'Чӣ тавр мегиред',addr:'Суроға',contacts:'Тамос',
+   addrPh:'Хона, бино, даромадгоҳ, ҳуҷра',comment:'Шарҳ: бе пиёз, то соати 19:30…',
+   pd:'Телефон ва суроға танҳо барои фармоиш лозим аст ва баъд нест карда мешавад.',policy:'Сиёсати маълумот',
+   yourNum:'Рақами фармоиши шумо',accepted:'Фармоиш қабул шуд! 🎉',ok:'Тайёр',back:'‹ Меню',sheetH:'Фармоиши<br><em>шумо</em>',
+   cart:'Сабад',checkout:'Фармоиш додан',sending:'Фиристода мешавад…',inCart:'дар сабад',from:'аз',none:'ҳоло нест',
+   dlOk:'🚗 Расонидан дастрас аст',dlLeft:'🚗 Расонидан аз {m} — боқӣ',dlAdd:'🔒 боз {m} илова кунед',dlOff:'Ҳоло дастрас нест',
+   dlToast:'🎉 Расонидан дастрас шуд!',dlLock:'🚗 Расонидан аз {m}. Боз {l} илова кунед',
+   errPhone:'Рақами телефонро пурра нависед',errAddr:'Суроғаи расониданро нависед',errTg:'Менюро тавассути боти Telegram кушоед',
+   errOld:'Нашуд. Менюро бо тугмаи зери паёми бот кушоед',errNet:'Алоқа нест. Боз кӯшиш кунед',
+   donePick:'Фармоиш аллакай тайёр мешавад. Ин рақамро дар касса гӯед.',doneDel:'Курйер фармоишро ба суроғаи шумо меорад. Ҳолат ба чати бот меояд.',
+   items:'дона'},
 };
 const T = window.Telegram && Telegram.WebApp;
 // tg — открыто внутри Telegram; signed — есть подписанные данные пользователя
