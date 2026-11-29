@@ -493,7 +493,14 @@ function fmtPhone(raw) {
     last = v; track('input', `${label}: ${v || '(стёр)'}`);
   });
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { track('close'); flushEv(); } });
+// «закрыл / свернул» — один раз, пока меню не вернётся на экран; при возврате — «вернулся»
+let hiddenSent = false;
+const onHide = () => { if (hiddenSent) return; hiddenSent = true; track('close'); flushEv(); };
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') onHide();
+  else if (hiddenSent) { hiddenSent = false; track('reopen'); }
+});
+window.addEventListener('pagehide', onHide);
 
 // ❄️ снег, гирлянда, Санта
 (() => {
