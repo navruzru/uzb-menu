@@ -566,7 +566,7 @@ const splashT0 = Date.now();
 function hideSplash() { const sp = $('splash'); if (!sp) return; setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 500); }, Math.max(0, 1100 - (Date.now() - splashT0))); }
 try { if (sessionStorage.getItem('splash')) $('splash').remove(); sessionStorage.setItem('splash', '1'); } catch (e) {}
 if ($('splash')) document.querySelector('#splash .nm').innerHTML = t('h1').replace('<br>', ' ').replace(/<\/?em>/g, '');
-fetch('menu.json').then(r => r.json()).then(m => { hideSplash(); M = m; M.categories.forEach(c => c.items.forEach(it => { it.emo = it.icon || c.title.split(' ')[0]; items[it.id] = it; })); render(); track('open'); });
+fetch('menu.json', {cache: 'no-cache'}).then(r => r.json()).then(m => { hideSplash(); M = m; M.categories.forEach(c => c.items.forEach(it => { it.emo = it.icon || c.title.split(' ')[0]; items[it.id] = it; })); render(); track('open'); });
 
 // ---------- отрисовка: build() — один раз, labels() — при смене языка (фото не перерисовываются) ----------
 let built = false;
