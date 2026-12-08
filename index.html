@@ -329,7 +329,7 @@ body.w-night .aura{background:radial-gradient(40% 30% at 80% 8%,rgba(120,140,255
     <div class="btns"><button id="spin" data-t="spin"></button><button id="takeAll"></button></div>
   </div>
 </section>
-<div class="tod" id="tod"></div>
+<div class="tod" id="tod" style="display:none"></div>
 <h2 id="hitsH"></h2>
 <div class="hits" id="hits"></div>
 <nav id="nav"></nav>
@@ -583,7 +583,7 @@ function labels() {
   slotIdle();
   document.querySelectorAll('[data-nm]').forEach(el => el.textContent = nm(items[el.dataset.nm]));
   document.querySelectorAll('[data-cn]').forEach(el => el.firstChild.textContent = cn(M.categories[el.dataset.cn]) + (el.tagName === 'H2' ? ' ' : ''));
-  renderTod(); renderRepeat(); if (trk) drawTracker();
+  renderRepeat(); if (trk) drawTracker();
   if (dishId) openDish(dishId);
   Object.keys(items).forEach(paint); updBar();
   if (sheetOpen()) renderSheet();
