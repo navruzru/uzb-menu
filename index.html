@@ -98,6 +98,8 @@ h2 small{font-family:"Manrope";font-size:12px;color:var(--dim);font-weight:700}
 .card.sold .ph img,.card.sold .ph .emo,.hit.sold img{filter:grayscale(1) brightness(.5)}
 .card.sold .t,.card.sold .price{opacity:.5}
 .soldtag{display:inline-block;font-size:11px;font-weight:800;line-height:1.2;color:#ffb4a8;background:rgba(255,80,60,.15);border:1px solid rgba(255,110,90,.45);border-radius:9px;padding:6px 8px;white-space:nowrap}
+.stopbtn{width:100%;min-height:36px;border:1px dashed var(--line);border-radius:11px;background:transparent;color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.stopbtn:disabled{opacity:.5}
 .hit .soldtag{position:absolute;right:8px;top:8px}
 .card .b{padding:10px 11px 11px;display:flex;flex-direction:column;gap:8px;flex:1}
 .card .t{font-size:13.5px;font-weight:700;flex:1;line-height:1.25}
@@ -449,17 +451,41 @@ const API_BASE = 'https://worker-production-6355a0a9.up.railway.app';
 const STOP = new Set();
 const SOLD = {ru: 'Нет в наличии', uz: 'Tugagan', tg: 'Тамом шуд', en: 'Sold out'};
 const soldT = () => SOLD[L] || SOLD.ru;
+let STAFF = false, stopSeq = 0;
+const stopPost = body => fetch(API_BASE + '/stop', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({initData: tg.initData, ...body})});
+// персоналу — кнопка на каждой карточке; роль проверяет сервер по подписи Telegram
+function checkStaff() {
+  if (!signed) return;
+  stopPost({}).then(r => r.ok ? r.json() : null).then(j => { if (j && j.staff) { STAFF = true; Object.keys(items).forEach(paint); } }).catch(() => {});
+}
+function setStop(id, btn) {
+  const off = !STOP.has(id);
+  btn.disabled = true; btn.textContent = '…'; stopSeq++;
+  stopPost({id, off}).then(r => r.json()).then(j => {
+    if (!j.ok) throw new Error(j.error || '');
+    stopSeq++; applyStop(j.stop); haptic();
+    toast(off ? `⛔ ${nm(items[id])} — нет в наличии` : `✅ ${nm(items[id])} — снова в продаже`);
+  }).catch(e => { haptic('err'); paint(id); toast('⚠️ Не сохранилось. ' + (e instanceof TypeError ? 'Проверьте интернет' : e.message)); });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-stop]'); if (!b) return;
+  e.stopPropagation(); if (!b.disabled) setStop(b.dataset.stop, b);
+}, true);
 function loadStop() {
+  const seq = ++stopSeq;
   return fetch(API_BASE + '/stop', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
-    if (!j || !Array.isArray(j.stop) || !M) return;
-    STOP.clear(); j.stop.forEach(id => STOP.add(String(id)));
+    if (j && seq === stopSeq) applyStop(j.stop);
+  }).catch(() => {});
+}
+function applyStop(list) {
+    if (!Array.isArray(list) || !M) return;
+    STOP.clear(); list.forEach(id => STOP.add(String(id)));
     const gone = Object.keys(cart).filter(id => STOP.has(id));
     gone.forEach(id => delete cart[id]);
     if (gone.length) toast('⛔ ' + soldT() + ': ' + gone.map(id => nm(items[id])).join(', '));
     Object.keys(items).forEach(paint);
     if (dishId) { const q = $('dq_' + dishId); if (q) q.innerHTML = ctrl(dishId); }
     if (sheetOpen()) renderSheet(); else updBar();
-  }).catch(() => {});
 }
 setInterval(() => { if (!document.hidden) loadStop(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadStop(); });
@@ -589,7 +615,7 @@ const splashT0 = Date.now();
 function hideSplash() { const sp = $('splash'); if (!sp) return; setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 500); }, Math.max(0, 1100 - (Date.now() - splashT0))); }
 try { if (sessionStorage.getItem('splash')) $('splash').remove(); sessionStorage.setItem('splash', '1'); } catch (e) {}
 if ($('splash')) document.querySelector('#splash .nm').innerHTML = t('h1').replace('<br>', ' ').replace(/<\/?em>/g, '');
-fetch('menu.json', {cache: 'no-cache'}).then(r => r.json()).then(m => { hideSplash(); M = m; M.categories.forEach(c => c.items.forEach(it => { it.emo = it.icon || c.title.split(' ')[0]; items[it.id] = it; })); render(); track('open'); loadStop(); });
+fetch('menu.json', {cache: 'no-cache'}).then(r => r.json()).then(m => { hideSplash(); M = m; M.categories.forEach(c => c.items.forEach(it => { it.emo = it.icon || c.title.split(' ')[0]; items[it.id] = it; })); render(); track('open'); loadStop(); checkStaff(); });
 
 // ---------- отрисовка: build() — один раз, labels() — при смене языка (фото не перерисовываются) ----------
 let built = false;
@@ -769,7 +795,7 @@ $('doneBtn').onclick = () => { track('done_ok'); $('done').style.display = 'none
 const pic = it => it.img ? `<img src="${it.img}" alt="" decoding="async">` : `<div class="emo">${it.emo}</div>`;
 function card(it) {
   return `<div class="card reveal" id="cd_${it.id}"><div class="ph">${pic(it)}<span class="badge" id="tb_${it.id}"></span></div>
-    <div class="b"><div class="t" data-nm="${it.id}">${nm(it)}</div><div class="row"><span class="price">${rub(it.price)}</span><span id="q_${it.id}"></span></div></div></div>`;
+    <div class="b"><div class="t" data-nm="${it.id}">${nm(it)}</div><div class="row"><span class="price">${rub(it.price)}</span><span id="q_${it.id}"></span></div><div id="sb_${it.id}"></div></div></div>`;
 }
 function ctrl(id) {
   if (STOP.has(id)) return `<span class="soldtag">${soldT()}</span>`;
@@ -784,6 +810,7 @@ function paint(id) {
   const tb = $('tb_' + id); if (tb) tb.textContent = `${t('inCart')}: ${q}`;
   const cd = $('cd_' + id); if (cd) cd.classList.toggle('in-cart', !!q);
   if (cd) cd.classList.toggle('sold', STOP.has(id));
+  const sb = $('sb_' + id); if (sb && STAFF) sb.innerHTML = `<button class="stopbtn" data-stop="${id}">${STOP.has(id) ? '✅ Вернуть в продажу' : '⛔ Снять с продажи'}</button>`;
   if (h) { h.closest('.hit')?.classList.toggle('sold', STOP.has(id)); if (STOP.has(id)) h.innerHTML = `<span class="soldtag">${soldT()}</span>`; }
 }
 document.body.addEventListener('click', e => {
