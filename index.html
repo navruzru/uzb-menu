@@ -487,8 +487,39 @@ function applyStop(list) {
     if (dishId) { const q = $('dq_' + dishId); if (q) q.innerHTML = ctrl(dishId); }
     if (sheetOpen()) renderSheet(); else updBar();
 }
-setInterval(() => { if (!document.hidden) loadStop(); }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) loadStop(); });
+// ---------- 📡 мгновенные обновления: сервер сам присылает стоп-лист всем открытым меню ----------
+let stream = null, menuSig = '';
+function openStream() {
+  if (!window.EventSource || document.hidden || (stream && stream.readyState !== 2)) return;
+  stream = new EventSource(API_BASE + '/stream');
+  stream.onmessage = e => { try { const l = JSON.parse(e.data); stopSeq++; applyStop(l); } catch (x) {} };
+}
+function closeStream() { if (stream) { stream.close(); stream = null; } }
+// новые блюда и цены — без перезагрузки, корзина остаётся
+function refreshMenu() {
+  if (!M || dishId || spinning || sending) return;
+  fetch('menu.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(m => {
+    if (!m || !m.categories || dishId || spinning || sending) return;
+    const sig = JSON.stringify(m); if (sig === menuSig) return;
+    menuSig = sig; M = m; items = {}; combo = null; $('slot').classList.remove('done');
+    M.categories.forEach(c => c.items.forEach(it => { it.emo = it.icon || c.title.split(' ')[0]; items[it.id] = it; }));
+    Object.keys(cart).forEach(id => { if (!items[id]) delete cart[id]; });
+    const y = window.scrollY; built = false; render(); window.scrollTo(0, y);
+  }).catch(() => {});
+}
+// новая версия самого приложения — перезагрузка, только если человек ничего не выбирает; один раз на версию
+function checkVersion() {
+  fetch('index.html', {method: 'HEAD', cache: 'no-store'}).then(r => {
+    const lm = r.ok && r.headers.get('last-modified');
+    if (!lm || Date.parse(lm) <= Date.parse(document.lastModified) + 1000) return;
+    if (count() || dishId || sheetOpen() || spinning || $('done').style.display === 'flex' || $('phone').value) return;
+    try { if (sessionStorage.getItem('ver') === lm) return; sessionStorage.setItem('ver', lm); } catch (e) { return; }
+    location.reload();
+  }).catch(() => {});
+}
+const refreshAll = () => { openStream(); loadStop(); refreshMenu(); checkVersion(); };
+setInterval(() => { if (!document.hidden) refreshAll(); }, 60000);
+document.addEventListener('visibilitychange', () => document.hidden ? closeStream() : refreshAll());
 const EV_URL = API_BASE + '/event';
 let evq = [], evt = null;
 function track(e, x) {
@@ -615,7 +646,7 @@ const splashT0 = Date.now();
 function hideSplash() { const sp = $('splash'); if (!sp) return; setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 500); }, Math.max(0, 1100 - (Date.now() - splashT0))); }
 try { if (sessionStorage.getItem('splash')) $('splash').remove(); sessionStorage.setItem('splash', '1'); } catch (e) {}
 if ($('splash')) document.querySelector('#splash .nm').innerHTML = t('h1').replace('<br>', ' ').replace(/<\/?em>/g, '');
-fetch('menu.json', {cache: 'no-cache'}).then(r => r.json()).then(m => { hideSplash(); M = m; M.categories.forEach(c => c.items.forEach(it => { it.emo = it.icon || c.title.split(' ')[0]; items[it.id] = it; })); render(); track('open'); loadStop(); checkStaff(); });
+fetch('menu.json', {cache: 'no-cache'}).then(r => r.json()).then(m => { hideSplash(); M = m; menuSig = JSON.stringify(m); M.categories.forEach(c => c.items.forEach(it => { it.emo = it.icon || c.title.split(' ')[0]; items[it.id] = it; })); render(); track('open'); loadStop(); openStream(); checkStaff(); });
 
 // ---------- отрисовка: build() — один раз, labels() — при смене языка (фото не перерисовываются) ----------
 let built = false;
