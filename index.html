@@ -100,6 +100,10 @@ h2 small{font-family:"Manrope";font-size:12px;color:var(--dim);font-weight:700}
 .soldtag{display:inline-block;font-size:11px;font-weight:800;line-height:1.2;color:#ffb4a8;background:rgba(255,80,60,.15);border:1px solid rgba(255,110,90,.45);border-radius:9px;padding:6px 8px;white-space:nowrap}
 .stopbtn{width:100%;min-height:36px;border:1px dashed var(--line);border-radius:11px;background:transparent;color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .stopbtn:disabled{opacity:.5}
+.stopbtn+.stopbtn{margin-top:6px}
+.pedit{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pedit input{flex:1 1 100%;width:100%;min-width:0;height:40px;border:1px solid var(--line);border-radius:11px;background:transparent;color:var(--text);font:inherit;font-size:16px;font-weight:700;padding:0 10px}
+.pedit button{flex:1 1 auto;min-width:40px;height:40px;border:1px solid var(--line);border-radius:11px;background:transparent;color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .hit .soldtag{position:absolute;right:8px;top:8px}
 .card .b{padding:10px 11px 11px;display:flex;flex-direction:column;gap:8px;flex:1}
 .card .t{font-size:13.5px;font-weight:700;flex:1;line-height:1.25}
@@ -458,12 +462,12 @@ const x = (k, n) => (X[L] || X.ru)[k].replace('{n}', n);
 const STOP = new Set();
 const SOLD = {ru: 'Нет в наличии', uz: 'Tugagan', tg: 'Тамом шуд', en: 'Sold out'};
 const soldT = () => SOLD[L] || SOLD.ru;
-let STAFF = false, stopSeq = 0;
+let STAFF = false, BOSS = false, stopSeq = 0;
 const stopPost = body => fetch(API_BASE + '/stop', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({initData: tg.initData, ...body})});
 // персоналу — кнопка на каждой карточке; роль проверяет сервер по подписи Telegram
 function checkStaff() {
   if (!signed) return;
-  stopPost({}).then(r => r.ok ? r.json() : null).then(j => { if (j && j.staff) { STAFF = true; Object.keys(items).forEach(paint); } }).catch(() => {});
+  stopPost({}).then(r => r.ok ? r.json() : null).then(j => { if (j && j.staff) { STAFF = true; BOSS = !!j.boss; Object.keys(items).forEach(paint); } }).catch(() => {});
 }
 function setStop(id, btn) {
   const off = !STOP.has(id);
@@ -481,7 +485,7 @@ document.addEventListener('click', e => {
 function loadStop() {
   const seq = ++stopSeq;
   return fetch(API_BASE + '/stop', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
-    if (j && seq === stopSeq) applyStop(j.stop);
+    if (j && seq === stopSeq) { applyPrices(j.prices); applyStop(j.stop); }
   }).catch(() => {});
 }
 function applyStop(list) {
@@ -494,22 +498,69 @@ function applyStop(list) {
     if (dishId) { const q = $('dq_' + dishId); if (q) q.innerHTML = ctrl(dishId); }
     if (sheetOpen()) renderSheet(); else updBar();
 }
+// ---------- ✏️ цены: владелец и админы меняют их прямо на карточке; остальным приходят с сервера ----------
+let PRICES = {}, editId = null;
+try { PRICES = JSON.parse(store.get('prices') || '{}') || {}; } catch (e) {}
+const setItem = (it, c) => { it.emo = it.icon || c.title.split(' ')[0]; it.base = it.price; it.price = PRICES[it.id] || it.base; items[it.id] = it; };
+function applyPrices(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p) || !M) return;
+  PRICES = p; store.set('prices', JSON.stringify(p));
+  const ch = Object.values(items).filter(it => { const n = p[it.id] || it.base, c = n !== it.price; it.price = n; return c; });
+  if (!ch.length) return;
+  document.querySelectorAll('[data-pr]').forEach(el => { const it = items[el.dataset.pr]; if (it) el.textContent = rub(it.price); });
+  const mine = ch.filter(it => cart[it.id]);
+  if (mine.length) toast(mine.map(it => `${nm(it)}: ${rub(it.price)}`).join(', '));
+  renderRepeat(); if (combo && !spinning) slotShow();
+  if (sheetOpen()) renderSheet(); else updBar();
+}
+function editPrice(id) {
+  const old = editId; editId = null; if (old) paint(old);
+  editId = id; const it = items[id], sb = $('sb_' + id);
+  sb.innerHTML = `<div class="pedit"><input inputmode="numeric" maxlength="6" aria-label="Новая цена" value="${it.price}"><button data-pok="${id}">OK</button><button data-pno="${id}" aria-label="Отмена">✕</button></div>`;
+  const inp = sb.querySelector('input'), ok = sb.querySelector('[data-pok]');
+  inp.oninput = () => { ok.textContent = 'OK'; ok.dataset.sure = ''; };
+  inp.onkeydown = e => { if (e.key === 'Enter') savePrice(id); };
+  inp.focus(); inp.select();
+}
+function savePrice(id) {
+  const box = $('sb_' + id), inp = box.querySelector('input'), ok = box.querySelector('[data-pok]'), it = items[id], old = it.price;
+  if (ok.disabled) return;
+  const s = inp.value.replace(/\s/g, ''), n = /^\d+$/.test(s) ? +s : 0;
+  if (n < 1 || n > 100000) { haptic('err'); shake(inp); return toast('Введите цену числом, например 350'); }
+  if (n === old) { editId = null; return paint(id); }
+  // цена изменилась больше чем вдвое — похоже на опечатку, просим нажать ещё раз
+  if ((n * 2 < old || n > old * 2) && ok.dataset.sure !== String(n)) { ok.dataset.sure = n; ok.textContent = `Точно ${rub(n)}?`; return haptic('err'); }
+  ok.disabled = true; stopSeq++;
+  fetch(API_BASE + '/price', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({initData: tg.initData, id, price: n})})
+    .then(r => r.json()).then(j => {
+      if (!j.ok) throw new Error(j.error || '');
+      stopSeq++; editId = null; applyPrices(j.prices); paint(id); haptic(); toast(`✅ ${nm(it)}: ${rub(j.old)} → ${rub(n)}`);
+    }).catch(e => { ok.disabled = false; haptic('err'); toast('⚠️ Не сохранилось. ' + (e instanceof TypeError ? 'Проверьте интернет' : e.message)); });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.pedit, [data-price]'); if (!b) return;
+  e.stopPropagation();
+  if (b.dataset.price) return editPrice(b.dataset.price);
+  const ok = e.target.closest('[data-pok]'), no = e.target.closest('[data-pno]');
+  if (ok) savePrice(ok.dataset.pok); else if (no) { editId = null; paint(no.dataset.pno); }
+}, true);
 // ---------- 📡 мгновенные обновления: сервер сам присылает стоп-лист всем открытым меню ----------
 let stream = null, menuSig = '';
 function openStream() {
   if (!window.EventSource || document.hidden || (stream && stream.readyState !== 2)) return;
   stream = new EventSource(API_BASE + '/stream');
   stream.onmessage = e => { try { const l = JSON.parse(e.data); stopSeq++; applyStop(l); } catch (x) {} };
+  stream.addEventListener('prices', e => { try { const p = JSON.parse(e.data); stopSeq++; applyPrices(p); } catch (x) {} });
 }
 function closeStream() { if (stream) { stream.close(); stream = null; } }
 // новые блюда и цены — без перезагрузки, корзина остаётся
 function refreshMenu() {
-  if (!M || dishId || spinning || sending) return;
+  if (!M || dishId || spinning || sending || editId) return;
   fetch('menu.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(m => {
-    if (!m || !m.categories || dishId || spinning || sending) return;
+    if (!m || !m.categories || dishId || spinning || sending || editId) return;
     const sig = JSON.stringify(m); if (sig === menuSig) return;
     menuSig = sig; M = m; items = {}; combo = null; $('slot').classList.remove('done');
-    M.categories.forEach(c => c.items.forEach(it => { it.emo = it.icon || c.title.split(' ')[0]; items[it.id] = it; }));
+    M.categories.forEach(c => c.items.forEach(it => setItem(it, c)));
     Object.keys(cart).forEach(id => { if (!items[id]) delete cart[id]; });
     const y = window.scrollY; built = false; render(); window.scrollTo(0, y);
   }).catch(() => {});
@@ -519,7 +570,7 @@ function checkVersion() {
   fetch('index.html', {method: 'HEAD', cache: 'no-store'}).then(r => {
     const lm = r.ok && r.headers.get('last-modified');
     if (!lm || Date.parse(lm) <= Date.parse(document.lastModified) + 1000) return;
-    if (count() || dishId || sheetOpen() || spinning || $('done').style.display === 'flex' || $('phone').value) return;
+    if (count() || editId || dishId || sheetOpen() || spinning || $('done').style.display === 'flex' || $('phone').value) return;
     try { if (sessionStorage.getItem('ver') === lm) return; sessionStorage.setItem('ver', lm); } catch (e) { return; }
     location.reload();
   }).catch(() => {});
@@ -653,7 +704,7 @@ const splashT0 = Date.now();
 function hideSplash() { const sp = $('splash'); if (!sp) return; setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 500); }, Math.max(0, 1100 - (Date.now() - splashT0))); }
 try { if (sessionStorage.getItem('splash')) $('splash').remove(); sessionStorage.setItem('splash', '1'); } catch (e) {}
 if ($('splash')) document.querySelector('#splash .nm').innerHTML = t('h1').replace('<br>', ' ').replace(/<\/?em>/g, '');
-fetch('menu.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('menu'); return r.json(); }).then(m => { hideSplash(); M = m; menuSig = JSON.stringify(m); M.categories.forEach(c => c.items.forEach(it => { it.emo = it.icon || c.title.split(' ')[0]; items[it.id] = it; })); render(); track('open'); loadStop(); openStream(); checkStaff(); }).catch(() => { const sp = $('splash'); sp.innerHTML = '<div style="text-align:center;padding:24px">Не удалось загрузить меню.<br><button type="button" onclick="location.reload()">Попробовать снова</button></div>'; });
+fetch('menu.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('menu'); return r.json(); }).then(m => { hideSplash(); M = m; menuSig = JSON.stringify(m); M.categories.forEach(c => c.items.forEach(it => setItem(it, c))); render(); track('open'); loadStop(); openStream(); checkStaff(); }).catch(() => { const sp = $('splash'); sp.innerHTML = '<div style="text-align:center;padding:24px">Не удалось загрузить меню.<br><button type="button" onclick="location.reload()">Попробовать снова</button></div>'; });
 
 // ---------- отрисовка: build() — один раз, labels() — при смене языка (фото не перерисовываются) ----------
 let built = false;
@@ -679,7 +730,7 @@ function build() {
   M.categories.forEach(c => c.items.forEach(it => catOf[it.id] = c.id));
   if (trk) poll();
   $('hits').innerHTML = (M.hits || []).filter(id => items[id]).map(id => { const it = items[id];
-    return `<div class="hit">${pic(it)}<span id="h_${id}"></span><div class="ov"><b data-nm="${id}"></b><span>${rub(it.price)}</span></div></div>`; }).join('');
+    return `<div class="hit">${pic(it)}<span id="h_${id}"></span><div class="ov"><b data-nm="${id}"></b><span data-pr="${id}">${rub(it.price)}</span></div></div>`; }).join('');
   const nav = $('nav'), menu = $('menu');
   nav.innerHTML = ''; menu.innerHTML = '';
   M.categories.forEach((c, i) => {
@@ -730,9 +781,9 @@ function openDish(id) {
   const d = DESC[id] ? (DESC[id][L] || DESC[id].ru) : '';
   $('dishPane').innerHTML = `${it.img ? `<img class="big" src="${it.img}" alt="">` : `<div class="bigemo">${it.emo}</div>`}
     <button class="x" id="dishX">✕</button><div class="in2"><h4>${nm(it)}</h4>${d ? `<div class="ds">${d}</div>` : ''}
-    <div class="pr"><span class="price">${rub(it.price)}</span><span id="dq_${id}">${ctrl(id)}</span></div>
+    <div class="pr"><span class="price" data-pr="${id}">${rub(it.price)}</span><span id="dq_${id}">${ctrl(id)}</span></div>
     ${pr.length ? `<div class="sec">${t('pair')}</div><div class="pair">${pr.map(x => `<div class="mini">${items[x].img ? `<img src="${items[x].img}" alt="">` : `<div class="emo">${items[x].emo}</div>`}
-      <button class="add" data-a="+" data-id="${x}">+</button>${nm(items[x])}<div class="p">${rub(items[x].price)}</div></div>`).join('')}</div>` : ''}</div>`;
+      <button class="add" data-a="+" data-id="${x}">+</button>${nm(items[x])}<div class="p" data-pr="${x}">${rub(items[x].price)}</div></div>`).join('')}</div>` : ''}</div>`;
   $('dish').classList.add('on');
   if (tg && tg.BackButton) tg.BackButton.show();
 }
@@ -851,7 +902,7 @@ $('doneBtn').onclick = () => { track('done_ok'); $('done').style.display = 'none
 const pic = it => it.img ? `<img src="${it.img}" alt="" decoding="async">` : `<div class="emo">${it.emo}</div>`;
 function card(it) {
   return `<div class="card reveal" id="cd_${it.id}"><div class="ph">${pic(it)}<span class="badge" id="tb_${it.id}"></span></div>
-    <div class="b"><div class="t" data-nm="${it.id}">${nm(it)}</div><div class="row"><span class="price">${rub(it.price)}</span><span id="q_${it.id}"></span></div><div id="sb_${it.id}"></div></div></div>`;
+    <div class="b"><div class="t" data-nm="${it.id}">${nm(it)}</div><div class="row"><span class="price" data-pr="${it.id}">${rub(it.price)}</span><span id="q_${it.id}"></span></div><div id="sb_${it.id}"></div></div></div>`;
 }
 function ctrl(id) {
   if (STOP.has(id)) return `<span class="soldtag">${soldT()}</span>`;
@@ -866,7 +917,7 @@ function paint(id) {
   const tb = $('tb_' + id); if (tb) tb.textContent = `${t('inCart')}: ${q}`;
   const cd = $('cd_' + id); if (cd) cd.classList.toggle('in-cart', !!q);
   if (cd) cd.classList.toggle('sold', STOP.has(id));
-  const sb = $('sb_' + id); if (sb && STAFF) sb.innerHTML = `<button class="stopbtn" data-stop="${id}">${STOP.has(id) ? '✅ Вернуть в продажу' : '⛔ Снять с продажи'}</button>`;
+  const sb = $('sb_' + id); if (sb && STAFF && editId !== id) sb.innerHTML = `<button class="stopbtn" data-stop="${id}">${STOP.has(id) ? '✅ Вернуть в продажу' : '⛔ Снять с продажи'}</button>${BOSS ? `<button class="stopbtn" data-price="${id}">✏️ Изменить цену</button>` : ''}`;
   if (h) { h.closest('.hit')?.classList.toggle('sold', STOP.has(id)); if (STOP.has(id)) h.innerHTML = `<span class="soldtag">${soldT()}</span>`; }
 }
 document.body.addEventListener('click', e => {
@@ -1009,7 +1060,7 @@ async function submit() {
   if (!tg) return fail(t('errTg'));
   const requestKey = store.get('pendingOrderKey') || (globalThis.crypto && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
   store.set('pendingOrderKey', requestKey);
-  const order = {v: 1, request_id: requestKey, cart, how, lang: L, address: how === 'delivery' ? addr : '', phone, comment: $('comment').value.trim()};
+  const order = {v: 1, request_id: requestKey, cart, sum: total(), how, lang: L, address: how === 'delivery' ? addr : '', phone, comment: $('comment').value.trim()};
   sending = true; $('barL').textContent = t('sending');
   if (!signed) {
     try { tg.sendData(JSON.stringify(order)); cart = {}; return; }
